@@ -832,12 +832,17 @@ function getMasterCurriculumSubjects(dept, stage, branch = "") {
         if (deptObj.branches["كافة الفروع / عام"]?.stages?.[cleanStage]) {
             return deptObj.branches["كافة الفروع / عام"].stages[cleanStage];
         }
+        const firstBranchKey = Object.keys(deptObj.branches)[0];
+        if (firstBranchKey && deptObj.branches[firstBranchKey]?.stages?.[cleanStage]) {
+            return deptObj.branches[firstBranchKey].stages[cleanStage];
+        }
     }
     return [...MASTER_GENERAL_STAGE_1];
 }
 
 function normalizeArabicNameForLink(name) {
     return String(name || "")
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/\s+/g, " ")
         .replace(/[أإآ]/g, "ا")
         .replace(/ى/g, "ي")
@@ -987,55 +992,69 @@ function getFinalScoreFromAdminRow(row) {
     return "";
 }
 
-function findStudentSubjectScoreInAdminMarks(inst, dept, stage, subject, branch, targetNormName, targetId) {
+function findAllAdminMarksForStudentStage(inst, dept, branch, stage, targetNormName, targetId) {
     const cleanDept = normalizeDeptForMaster(dept);
     const cleanStage = String(stage || "").replace(/^المرحلة\s+/, "").trim();
     const rawBranch = String(branch || "").trim();
     const isGeneral = !rawBranch || rawBranch === "عام" || rawBranch.includes("كافة");
     const cleanBranch = isGeneral ? "" : rawBranch.replace(/^فرع\s+/, "").trim();
-    const fullBranch = cleanBranch ? `فرع ${cleanBranch}` : "";
+    const isStage1Or2 = (cleanStage === "الأولى" || cleanStage === "الأول" || cleanStage === "الثانية" || cleanStage === "الثاني");
+
+    const scoresMap = {};
+    let detectedBranch = "";
+    const prefix = `marks_${inst}_`;
 
     const candidateKeys = [];
-    if (!isGeneral && fullBranch) {
-        candidateKeys.push(`marks_${inst}_${cleanDept}_${fullBranch}_${cleanStage}_${subject}`);
-        candidateKeys.push(`marks_${inst}_${cleanDept}_${cleanBranch}_${cleanStage}_${subject}`);
-        candidateKeys.push(`marks_${inst}_قسم ${cleanDept}_${fullBranch}_المرحلة ${cleanStage}_${subject}`);
-    } else {
-        candidateKeys.push(`marks_${inst}_${cleanDept}_كافة الفروع_${cleanStage}_${subject}`);
-        candidateKeys.push(`marks_${inst}_${cleanDept}_كافة الفروع / عام_${cleanStage}_${subject}`);
-    }
-    candidateKeys.push(`marks_${inst}_${cleanDept}_${cleanStage}_${subject}`);
-    candidateKeys.push(`marks_${inst}_قسم ${cleanDept}_المرحلة ${cleanStage}_${subject}`);
-
-    const prefix = `marks_${inst}_`;
     for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || !k.startsWith(prefix)) continue;
-        if (!k.includes(cleanDept) || !k.includes(cleanStage)) continue;
-        const lastPart = k.split("_").pop();
-        if (subjectsMatch(lastPart, subject) && !candidateKeys.includes(k)) {
-            candidateKeys.push(k);
-        }
+        if (!k.includes(`_${cleanStage}_`)) continue;
+        if (!isStage1Or2 && !k.includes(`_${cleanDept}_`) && !k.includes(`_قسم ${cleanDept}_`)) continue;
+        candidateKeys.push(k);
     }
 
-    let foundScore = "";
-    for (const key of candidateKeys) {
+    // إعطاء الأولوية للمفاتيح المطابقة للفرع المحدد إن وجد
+    if (cleanBranch) {
+        candidateKeys.sort((a, b) => {
+            const aMatch = a.includes(`_${cleanBranch}_`) || a.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+            const bMatch = b.includes(`_${cleanBranch}_`) || b.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+            return aMatch - bMatch;
+        });
+    }
+
+    candidateKeys.forEach(key => {
         const raw = localStorage.getItem(key);
-        if (!raw) continue;
+        if (!raw) return;
         try {
             const rows = JSON.parse(raw);
-            if (!Array.isArray(rows)) continue;
+            if (!Array.isArray(rows)) return;
             const stuRow = rows.find(r => doesRowMatchStudent(r, targetNormName, targetId));
-            if (stuRow) {
-                const score = getFinalScoreFromAdminRow(stuRow);
-                if (score !== "") {
-                    foundScore = score;
-                    break;
+            if (!stuRow) return;
+
+            const score = getFinalScoreFromAdminRow(stuRow);
+            if (score === "") return;
+
+            const subjectFromKey = key.split("_").pop();
+            if (!subjectFromKey) return;
+
+            const existingSubKey = Object.keys(scoresMap).find(s => subjectsMatch(s, subjectFromKey));
+            if (!existingSubKey) {
+                scoresMap[subjectFromKey] = score;
+            }
+
+            if (!detectedBranch && !isStage1Or2) {
+                const parts = key.split("_");
+                if (parts.length >= 6) {
+                    const brPart = parts[3];
+                    if (brPart && brPart !== "عام" && !brPart.includes("كافة")) {
+                        detectedBranch = brPart.startsWith("فرع ") ? brPart : `فرع ${brPart}`;
+                    }
                 }
             }
         } catch (e) {}
-    }
-    return foundScore;
+    });
+
+    return { scoresMap, detectedBranch };
 }
 
 function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targetNormName, targetId) {
@@ -1051,13 +1070,11 @@ function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targ
     let detectedBranch = fullBranch;
     let stageRank = "";
 
-    const baseSubjects = getMasterCurriculumSubjects(cleanDept, cleanStage, fullBranch);
-    baseSubjects.forEach(sub => {
-        const adminScore = findStudentSubjectScoreInAdminMarks(inst, cleanDept, cleanStage, sub, fullBranch, targetNormName, targetId);
-        if (adminScore !== "") {
-            stageGradesMap[sub] = adminScore;
-        }
-    });
+    const adminScan = findAllAdminMarksForStudentStage(inst, cleanDept, fullBranch, cleanStage, targetNormName, targetId);
+    Object.assign(stageGradesMap, adminScan.scoresMap);
+    if (!detectedBranch && adminScan.detectedBranch) {
+        detectedBranch = adminScan.detectedBranch;
+    }
 
     const rounds = ["الدور الأول", "الدور الثاني"];
     rounds.forEach(round => {
@@ -1109,17 +1126,6 @@ function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targ
                         stageGradesMap[subName] = gVal;
                     }
                 });
-
-                if (rowBranch && rowBranch !== fullBranch) {
-                    subjectsForRow.forEach((subName) => {
-                        if (!stageGradesMap[subName]) {
-                            const adminScore = findStudentSubjectScoreInAdminMarks(inst, cleanDept, cleanStage, subName, rowBranch, targetNormName, targetId);
-                            if (adminScore !== "") {
-                                stageGradesMap[subName] = adminScore;
-                            }
-                        }
-                    });
-                }
 
                 if (stuRow.rank && String(stuRow.rank).trim() !== "") {
                     stageRank = String(stuRow.rank).trim();

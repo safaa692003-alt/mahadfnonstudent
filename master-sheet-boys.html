@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>الماستر شيت الرسمي (A3) | معهد الفنون الجميلة للبنين</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css?v=20260920_13">
+    <link rel="stylesheet" href="institute.css?v=20260920_13">
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary-boys: #0284c7;
+            --primary-dark-boys: #0369a1;
+            --accent-boys: #38bdf8;
+        }
+
+        body {
+            background-color: #f0f9ff;
+            color: #1e293b;
+            font-family: 'ALAWI-3-8', Arial, "Helvetica Neue", Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .standalone-master-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0369a1 100%);
+            color: white;
+            padding: 18px 25px;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.25);
+            border-bottom: 4px solid var(--accent-boys);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-brand img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 3px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .header-titles h1 {
+            font-size: 1.45rem;
+            margin: 0 0 4px 0;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .header-titles p {
+            font-size: 0.88rem;
+            color: #bae6fd;
+            margin: 0;
+        }
+
+        .header-nav-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: white;
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .nav-btn.nav-btn-highlight {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #38bdf8;
+        }
+
+        .master-main-container {
+            max-width: 1600px;
+            margin: 20px auto 40px;
+            padding: 0 20px;
+        }
+
+        .master-toolbar-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            border: 1px solid #bae6fd;
+            margin-bottom: 20px;
+        }
+
+        .master-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .master-toolbar-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px dashed #38bdf8;
+        }
+
+        .master-toolbar-filters label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 0.92rem;
+            color: #475569;
+        }
+
+        .master-toolbar-filters select {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: bold;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .master-toolbar-filters select:focus {
+            border-color: var(--primary-boys);
+        }
+
+        .dept-banner-notice {
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            color: #1e40af;
+        }
+
+        .master-stages-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .master-stage-tab-btn {
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            color: #475569;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .master-stage-tab-btn:hover {
+            border-color: var(--primary-boys);
+            color: var(--primary-boys);
+        }
+
+        .master-stage-tab-btn.active {
+            background: var(--primary-boys);
+            color: white;
+            border-color: var(--primary-boys);
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+        }
+
+        .master-stage-tab-btn.master-stage-tab-all {
+            margin-right: auto;
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        .master-stage-tab-btn.master-stage-tab-all.active {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        /* Responsive Print A3 Optimization */
+        @media print {
+            .no-print, .standalone-master-header, .master-toolbar-card, .master-stages-tabs {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .master-main-container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <!-- 1. Header (Screen only) -->
+    <header class="standalone-master-header no-print">
+        <div class="header-content">
+            <div class="header-brand">
+                <img src="student-logo.png" alt="شعار معهد الفنون الجميلة للبنين">
+                <div class="header-titles">
+                    <h1>معهد الفنون الجميلة للبنين | استمارة الماستر شيت الرسمية (A3)</h1>
+                    <p>المديرية العامة لإعداد المعلمين والتدريب والتطوير التربوي - وزارة التربية</p>
+                </div>
+            </div>
+
+            <div class="header-nav-actions">
+                <a href="student-result.html" target="_blank" class="nav-btn nav-btn-highlight" title="الانتقال إلى بوابة نتائج الطلبة المستقلة">
+                    بوابة نتائج الطلبة ↗
+                </a>
+                <a href="student-records.html" target="_blank" class="nav-btn" title="فتح سجل قيود الطلبة A3">
+                    سجل القيود (A3)
+                </a>
+                <a href="boys-institute.html" class="nav-btn" title="العودة إلى تطبيق معهد البنين">
+                    معهد البنين
+                </a>
+                <a href="dashboard.html" class="nav-btn" title="العودة إلى لوحة التحكم الرئيسية">
+                    لوحة التحكم
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Main Work Area -->
+    <main class="master-main-container">
+        
+        <!-- Notice about Boys Departments -->
+        <div class="dept-banner-notice no-print">
+            
+            <div>
+                <strong>الأقسام المعتمدة لمعهد البنين:</strong>
+                يشتمل معهد الفنون الجميلة للبنين رسمياً على <strong>قسم الفنون التشكيلية</strong> و <strong>قسم الخط والزخرفة</strong> و <strong>قسم الفنون المسرحية</strong> بحسب الأقسام المقسمة في صفحة المراحل الدراسية.
+            </div>
+        </div>
+
+        <!-- Toolbar & Filter Card -->
+        <div class="master-toolbar-card no-print">
+            <div class="master-toolbar-actions">
+                <button type="button" class="master-btn master-btn-save" onclick="saveMasterSheetData()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>حفظ التغييرات</span>
+                </button>
+                <button type="button" class="master-btn master-btn-add" onclick="addMasterSheetRow()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <span>إضافة طالب</span>
+                </button>
+                <button type="button" class="master-btn master-btn-delete-row" onclick="deleteMasterSheetRow()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="22" y1="11" x2="16" y2="11"></line>
+                    </svg>
+                    <span>حذف صف</span>
+                </button>
+                <button type="button" class="master-btn master-btn-sync" onclick="syncMasterSheetFromAdmin()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <polyline points="23 20 23 14 17 14"></polyline>
+                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                    </svg>
+                    <span>مزامنة من استمارة الإدارة</span>
+                </button>
+                <button type="button" class="master-btn master-btn-print" onclick="printMasterSheet()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>طباعة (A3 بالعرض)</span>
+                </button>
+                <button type="button" class="master-btn master-btn-excel" onclick="exportMasterSheetToExcel()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="17"></line>
+                        <line x1="16" y1="13" x2="8" y2="17"></line>
+                    </svg>
+                    <span>تصدير إكسل</span>
+                </button>
+                <button type="button" class="master-btn master-btn-clear" onclick="clearMasterSheetData()">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                    <span>تفريغ الدرجات</span>
+                </button>
+                <button type="button" class="master-btn" onclick="copyStudentResultLink(this)" style="background: var(--primary-boys); color: white;">
+                    <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    <span>نسخ رابط النتائج</span>
+                </button>
+            </div>
+
+            <!-- Filters: Only Boys departments (الفنون التشكيلية، الخط والزخرفة، الفنون المسرحية) -->
+            <div class="master-toolbar-filters">
+                <label> القسم:
+                    <select id="master-select-dept" onchange="updateMasterHeader(true)">
+                        <option value="الفنون التشكيلية" selected>قسم الفنون التشكيلية</option>
+                        <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                        <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                    </select>
+                </label>
+                <label> الفرع:
+                    <select id="master-select-branch" onchange="updateMasterHeader(false)">
+                        <option value="فرع الرسم" selected>فرع الرسم</option>
+                        <option value="فرع النحت">فرع النحت</option>
+                        <option value="فرع الفخار">فرع الفخار</option>
+                        <option value="فرع الكرافيك">فرع الكرافيك</option>
+                        <option value="كافة الفروع / عام">كافة الفروع / عام</option>
+                    </select>
+                </label>
+                <label> المرحلة:
+                    <select id="master-select-stage" onchange="switchMasterStage(this.value)">
+                        <option value="الأولى" selected>المرحلة الأولى</option>
+                        <option value="الثانية">المرحلة الثانية</option>
+                        <option value="الثالثة">المرحلة الثالثة</option>
+                        <option value="الرابعة">المرحلة الرابعة</option>
+                        <option value="الخامسة">المرحلة الخامسة</option>
+                        <option value="all">كافة المراحل (5 استمارات)</option>
+                    </select>
+                </label>
+                <label> الدور:
+                    <select id="master-select-round" onchange="updateMasterHeader(false)">
+                        <option value="الدور الأول" selected>الدور الأول</option>
+                        <option value="الدور الثاني">الدور الثاني</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <!-- Quick Stage Navigation Tabs -->
+        <div class="master-stages-tabs no-print">
+            <button type="button" class="master-stage-tab-btn active" data-stage="الأولى" onclick="switchMasterStage('الأولى')">
+                المرحلة الأولى
+            </button>
+            <button type="button" class="master-stage-tab-btn" data-stage="الثانية" onclick="switchMasterStage('الثانية')">
+                المرحلة الثانية
+            </button>
+            <button type="button" class="master-stage-tab-btn" data-stage="الثالثة" onclick="switchMasterStage('الثالثة')">
+                المرحلة الثالثة
+            </button>
+            <button type="button" class="master-stage-tab-btn" data-stage="الرابعة" onclick="switchMasterStage('الرابعة')">
+                المرحلة الرابعة
+            </button>
+            <button type="button" class="master-stage-tab-btn" data-stage="الخامسة" onclick="switchMasterStage('الخامسة')">
+                المرحلة الخامسة
+            </button>
+            <button type="button" class="master-stage-tab-btn master-stage-tab-all" data-stage="all" onclick="switchMasterStage('all')">
+                كافة المراحل (5 استمارات)
+            </button>
+        </div>
+
+        <!-- Master Sheet Table Container -->
+        <div class="master-sheet-wrapper">
+            <div id="master-sheets-container">
+                <!-- Dynamically generated by master-sheet.js -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Master Sheet Engine -->
+    <script src="master-sheet.js?v=20261118_5"></script>
+</body>
+</html>

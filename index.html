@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>كونترول معهد الفنون الجميلة للبنين</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css">
+    
+    
+    
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo right-logo">
+                <img src="doc_logo.jpg" alt="شعار وزارة التربية">
+            </div>
+            
+            <div class="header-titles">
+                <h2 class="animate-title">وزارة التربية</h2>
+                <h3 class="animate-subtitle">المديرية العامة لاعداد المعلمين والتدريب والتطوير التربوي</h3>
+                <h3 class="animate-subtitle animate-dept">مديرية تربية المثنى</h3>
+                
+                <div class="institutes-row animate-institutes">
+                    <div class="institute-name male-institute">
+                        <h4>معهد الفنون الجميلة للبنين</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="logo left-logo">
+                <img src="logo.png" alt="شعار المعهد">
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="#" class="active"> الصفحة الرئيسية</a></li>
+                <li><a href="#" class="protected-link" data-target="boys-institute.html"> معهد البنين</a></li>
+                <li><a href="#" class="protected-link" data-target="admin-mail.html"> بريد الادارة</a></li>
+                <li><a href="#" class="protected-link" data-target="dashboard.html"> لوحة التحكم</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="glass-panel">
+                    <h1>بوابة معهد الفنون الجميلة للبنين في المثنى</h1>
+                    <p>البوابة الالكترونية لاجل مواكبة التطور العلمي الحاصل في تقنيات الادارة الحديثة</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" id="hero-login-btn">تسجيل الدخول</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- كارتات الإرشادات والضوابط -->
+        <section class="guidelines-section" id="instructions-section">
+            <div class="guidelines-container">
+                <div class="section-header">
+                    <span class="section-badge">دليل الإرشادات واللوائح</span>
+                    <h2 class="section-title">التعليمات والضوابط العامة للعام الدراسي</h2>
+                    <p class="section-subtitle">إرشادات رسمية صادرة لتنظيم سير العمليات الامتحانية والإدارية في معاهد الفنون الجميلة</p>
+                    <div class="title-divider"></div>
+                </div>
+
+                <div class="guidelines-grid">
+                    <!-- كارت 1: تعليمات الدخول -->
+                    <div class="guide-card login-guide-card">
+                        <div class="card-accent-bar bar-blue"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap icon-blue">
+                                <svg class="card-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                            <div class="card-title-group">
+                                <span class="card-badge badge-blue">بوابة النظام الموحد</span>
+                                <h3>تعليمات الدخول للنظام</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-intro">إرشادات الدخول واستخدام النظام الإلكتروني للكوادر الإدارية والتدريسية:</p>
+                            <ul class="guide-list">
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>الحساب المصرح:</strong> يقتصر تسجيل الدخول على المستخدمين المعتمدين رسمياً (الإدارة، اللجان الامتحانية، الأقسام – المدرسين).</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>سرية البيانات:</strong> المحافظة التامة على سرية اسم المستخدم وكلمة المرور وتجنب مشاركتها مع أي جهة.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>كود المادة:</strong> لكل مادة سيكون هناك كود يمكن التدريسي من الدخول لاستمارة الإدارة الخاصة بالمادة التي يدرسها وله إمكانية ملء الدرجات الخاصة به.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>سجل العمليات:</strong> سيكون هناك سجل لعمليات الدخول والرصد والتغيير والحذف والإضافة يطّلع عليه فقط مدير المعهد.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>إغلاق الاستمارات:</strong> سيتم إغلاق الاستمارات من قبل مدير المعهد بعد إبلاغه باكتمال الاستمارة من قبل مدرس المادة.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>تسجيل الخروج الآمن:</strong> يرجى تسجيل الخروج فور الانتهاء من العمليات لحماية سرية وأمان البيانات ورصد الدرجات.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>تنظيم جدول الدروس:</strong> يتولى الموقع تنظيم جدول الدروس بحسب المعلومات التي ترده دون تضارب في الجدول.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-blue"></span>
+                                    <div><strong>الدعم الفني:</strong> في حال نسيان كلمة المرور أو مواجهة صعوبة في تسجيل الدخول يتم مراجعة مسؤول النظام حصراً.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <button type="button" class="card-action-btn card-login-trigger">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                    <polyline points="10 17 15 12 10 7"></polyline>
+                                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                                </svg>
+                                <span>فتح نافذة تسجيل الدخول</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- كارت 2: ضوابط الامتحانات -->
+                    <div class="guide-card exams-guide-card">
+                        <div class="card-accent-bar bar-gold"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap icon-gold">
+                                <svg class="card-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    <path d="M9 12l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                            <div class="card-title-group">
+                                <span class="card-badge badge-gold">الكونترول والامتحانات</span>
+                                <h3>ضوابط وتعليمات الامتحانات</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-intro">الضوابط والتعليمات الوزارية الواجب اتباعها بدقة خلال فترة الامتحانات النظرية والتطبيقية:</p>
+                            <ul class="guide-list">
+                                <li>
+                                    <span class="list-bullet bullet-gold"></span>
+                                    <div><strong>التوقيت المحدد:</strong> التواجد داخل القاعة الامتحانية قبل (15 دقيقة) من موعد بدء الامتحان، ويُمنع التأخر بعد توزيع الأسئلة.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-gold"></span>
+                                    <div><strong>إثبات الهوية:</strong> إبراز الهوية الرسمية (هوية الطالب أو البطاقة الوطنية الموحدة) للمراقب عند الدخول.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-gold"></span>
+                                    <div><strong>حظر الأجهزة الذكية:</strong> يُمنع منعاً باتاً إدخال أجهزة الهاتف المحمول والساعات الإلكترونية وأي مذكرات ورقية داخل القاعة.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-gold"></span>
+                                    <div><strong>الزي والنظام:</strong> الالتزام بالزي النظامي الموحد والهدوء التام والتقيد بتوجيهات مدراء القاعات والمراقبين.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-gold"></span>
+                                    <div><strong>أدوات الإجابة:</strong> الإجابة بالقلم الجاف الأزرق أو الأسود وتجنب وضع أي إشارات أو علامات فارقة على الدفاتر الامتحانية.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <div class="card-status-pill pill-gold">
+                                <span class="status-dot dot-gold"></span>
+                                <span>لوائح وزارية ملزمة لجميع الطلبة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- كارت 3: شروط ملء الاستمارات -->
+                    <div class="guide-card forms-guide-card">
+                        <div class="card-accent-bar bar-teal"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap icon-teal">
+                                <svg class="card-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10 9 9 9 8 9"></polyline>
+                                </svg>
+                            </div>
+                            <div class="card-title-group">
+                                <span class="card-badge badge-teal">التوثيق والتدقيق</span>
+                                <h3>شروط وتعليمات ملء الاستمارات</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-intro">الشروط والمعايير الرسمية لملء وتوثيق استمارات الدرجات وسجلات القيد والماستر شيت:</p>
+                            <ul class="guide-list">
+                                <li>
+                                    <span class="list-bullet bullet-teal"></span>
+                                    <div><strong>مطابقة البيانات:</strong> كتابة الاسم الرباعي واللقب طبقاً للبطاقة الوطنية الموحدة وسجلات القيد المعتمدة بالمعهد.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-teal"></span>
+                                    <div><strong>سلامة الاستمارة:</strong> ملء الحقول بخط واضح، ويمنع الشطب أو الحك أو استخدام مبيض الحبر (البلانكو) نهائياً.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-teal"></span>
+                                    <div><strong>تدقيق الدرجات:</strong> كتابة الدرجات رقماً وكتابة والتأكد من مطابقة السعي السنوي مع درجة الامتحان النهائي.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-teal"></span>
+                                    <div><strong>المصادقة الرسمية:</strong> توقيع أستاذ المادة وتدقيق ومصادقة اللجنة الامتحانية ورئيس القسم قبل اعتماد الاستمارة.</div>
+                                </li>
+                                <li>
+                                    <span class="list-bullet bullet-teal"></span>
+                                    <div><strong>الالتزام بالمواعيد:</strong> تسليم كافة الاستمارات والسجلات المكتملة إلى إدارة الكونترول ضمن السقف الزمني المحدد.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <div class="card-status-pill pill-teal">
+                                <span class="status-dot dot-teal"></span>
+                                <span>تدقيق رسمي ومصادقة أصولية إلزامية</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>تصميم وبرمجة م.م صفاء هادي عبد العالي مدير قسم الاعداد والتدريب - تربية المثنى -جميع الحقوق محفوظة 2026 &copy;</p>
+        </div>
+    </footer>
+
+    <!-- نافذة تسجيل الدخول -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content glass-panel">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                
+                <h3>بوابة الدخول</h3>
+                <p>يرجى إدخال اسم المستخدم وكلمة المرور للوصول إلى هذه الصفحة</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    
+                    <input type="text" id="username" placeholder="اسم المستخدم" required>
+                </div>
+                <div class="input-group">
+                    
+                    <input type="password" id="password" placeholder="كلمة المرور" required>
+                </div>
+                <div id="login-error" class="login-error">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+                <button type="submit" class="btn btn-primary login-btn">تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="activity-tracker.js"></script>
+    <script src="main.js?v=20261116_2"></script>
+</body>
+</html>

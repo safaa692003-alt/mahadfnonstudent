@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>لوحة التحكم - إدارة المستخدمين</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+    
+    
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>لوحة التحكم</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li id="menu-users"><a href="#" class="active"> إدارة المستخدمين</a></li>
+                <li id="menu-teachers" style="display:none;"><a href="#"> إدارة المدرسين</a></li>
+                <li id="menu-teachers-accounts" style="display:none;"><a href="#"> سجل حسابات المدرسين (يوزر وباسوورد)</a></li>
+                <li id="menu-tracking" style="display:none;"><a href="#"> تتبع الزوار والنشاطات <span class="tracking-badge-count" id="tracking-counter">0</span></a></li>
+                <li id="menu-boys-portal" style="display:none;"><a href="boys-institute.html"> صفحة معهد البنين</a></li>
+                <li id="menu-boys-mail" style="display:none;"><a href="admin-mail.html"> بريد معهد البنين</a></li>
+                <li id="menu-boys-student-lists"><a href="students-lists.html" target="_blank"> قوائم أسماء الطلبة (حسب الأقسام والمراحل)</a></li>
+                <li id="menu-girls-student-lists"><a href="students-lists-girls.html" target="_blank"> قوائم أسماء الطالبات (حسب الأقسام والمراحل)</a></li>
+                <li id="menu-boys-student-entry" style="display:none;"><a href="student-entry.html?type=boys" target="_blank"> إدخال قيد طالب (بنين)</a></li>
+                <li id="menu-boys-student-records" style="display:none;"><a href="student-records.html?type=boys" target="_blank"> قيود الطلبة للبنين (A3)</a></li>
+                <li id="menu-results-boys"><a href="#">نتائج معهد البنين</a></li>
+                <li id="menu-master-boys"><a href="master-sheet-boys.html" target="_blank">ماستر شيت البنين (A3)</a></li>
+                <li id="menu-results-girls"><a href="#">نتائج معهد البنات</a></li>
+                <li id="menu-master-girls"><a href="master-sheet-girls.html" target="_blank">ماستر شيت البنات (A3)</a></li>
+                <li><a href="index.html"> العودة للموقع</a></li>
+                <li><a href="#" id="logout-btn"> تسجيل الخروج</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <h1 id="welcome-msg">أهلاً بك</h1>
+            </header>
+            
+            <div class="content-wrapper">
+                
+                <!-- Users Management View -->
+                <div id="users-management-view" class="dashboard-view">
+                <div class="card add-user-card" id="add-user-section">
+                    <h3> إضافة مستخدم جديد</h3>
+                    <form id="add-user-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الاسم الكامل</label>
+                                <input type="text" id="new-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>اسم المستخدم (يوزر نيم)</label>
+                                <input type="text" id="new-username" required>
+                            </div>
+                            <div class="form-group">
+                                <label>كلمة المرور</label>
+                                <input type="text" id="new-password" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الصلاحية (الرتبة)</label>
+                                <select id="new-role" required>
+                                    <option value="admin">ادمن الصفحة</option>
+                                    <option value="director">مدير المعهد</option>
+                                    <option value="assistant">معاون مدير</option>
+                                    <option value="teacher">مدرس المعهد</option>
+                                    <option value="staff">إداري</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>المعهد التابع له</label>
+                                <select id="new-institute" required>
+                                    <option value="both">كلا المعهدين</option>
+                                    <option value="girls">معهد البنات</option>
+                                    <option value="boys">معهد البنين</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">إضافة المستخدم</button>
+                    </form>
+                </div>
+
+                <div class="card users-list-card">
+                    <h3> المستخدمين المسجلين</h3>
+                    <div class="table-responsive">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>اسم المستخدم</th>
+                                    <th>كلمة المرور</th>
+                                    <th>الرتبة</th>
+                                    <th>المعهد</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <!-- Users will be populated here by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                </div> <!-- End Users View -->
+
+                <!-- Teachers Management View -->
+                <div id="teachers-management-view" class="dashboard-view" style="display: none;">
+                    
+                    <!-- Sub-Nav Switcher for Teachers View -->
+                    <div class="teachers-subnav-bar">
+                        <button type="button" class="btn-subnav active" id="subnav-teachers-profiles-btn">
+                            بيانات وتخصصات المدرسين
+                        </button>
+                        <button type="button" class="btn-subnav" id="subnav-teachers-accounts-btn">
+                            سجل توليد اليوزر نيم والباسوورد (كلا المعهدين)
+                            <span class="subnav-badge" id="accounts-counter-badge">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Container 1: Teachers Profiles & Assignments -->
+                    <div id="teachers-profiles-container">
+                    
+                    <!-- Quick Switch Banner to Accounts Register -->
+                    <div style="background: linear-gradient(135deg, #1e3a8a, #0284c7); color: white; padding: 16px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.2);">
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.4rem;"></span> سجل توليد اليوزر نيم والباسوورد لمدرسي ومدرسات كلا المعهدين
+                            </div>
+                            <div style="font-size: 0.9rem; opacity: 0.95; margin-top: 4px;">
+                                يمكنك توليد وتحديث بيانات الدخول لجميع المدرسين والمدرسات في معهد البنات ومعهد البنين بنقرة واحدة وتصدير الكشوفات.
+                            </div>
+                        </div>
+                        <button type="button" class="btn" id="btn-quick-switch-accounts" style="background: #fbbf24; color: #1e3a8a; font-weight: 800; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                            فتح سجل توليد الحسابات الآن
+                        </button>
+                    </div>
+
+                    <div class="card add-user-card" id="add-teacher-section">
+                        <h3 id="add-teacher-title"> إضافة مدرس جديد وتحديد المواد</h3>
+                        <form id="add-teacher-form">
+                            <input type="hidden" id="edit-teacher-id">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>المعهد</label>
+                                    <select id="teacher-institute" required>
+                                        <option value="girls">معهد البنات</option>
+                                        <option value="boys">معهد البنين</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>الاسم الرباعي</label>
+                                    <input type="text" id="teacher-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>الاختصاص العام</label>
+                                    <input type="text" id="teacher-gen-spec" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>الاختصاص الدقيق</label>
+                                    <input type="text" id="teacher-exact-spec" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>سنة التخرج</label>
+                                    <input type="number" id="teacher-grad-year" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>تاريخ التولد</label>
+                                    <input type="date" id="teacher-dob" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>رقم الهاتف</label>
+                                    <input type="tel" id="teacher-phone" required>
+                                </div>
+                            </div>
+
+                            <!-- مجموعة المواد الأولى -->
+                            <div class="subject-assignment-group">
+                                <div class="subject-assignment-header">
+                                    <span>المادة الأولى (الأساسية)</span>
+                                </div>
+                                <div class="form-row" style="margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>القسم</label>
+                                        <select id="teacher-dept-1" required>
+                                            <option value="">-- اختر القسم --</option>
+                                            <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                            <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                            <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الفرع</label>
+                                        <select id="teacher-branch-1">
+                                            <option value="">-- اختر الفرع --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المرحلة</label>
+                                        <select id="teacher-stage-1" required>
+                                            <option value="">-- اختر المرحلة --</option>
+                                            <option value="الأولى">المرحلة الأولى</option>
+                                            <option value="الثانية">المرحلة الثانية</option>
+                                            <option value="الثالثة">المرحلة الثالثة</option>
+                                            <option value="الرابعة">المرحلة الرابعة</option>
+                                            <option value="الخامسة">المرحلة الخامسة</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المادة</label>
+                                        <select id="teacher-subject-1" required>
+                                            <option value="">-- اختر المادة --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الكود</label>
+                                        <input type="text" id="teacher-code-1" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="يتولد تلقائياً (5 أرقام وحرف)">
+                                    </div>
+                                </div>
+                                <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>اليوم</label>
+                                        <select id="teacher-day-1">
+                                            <option value="">-- اختر اليوم --</option>
+                                            <option value="الأحد">الأحد</option>
+                                            <option value="الإثنين">الإثنين</option>
+                                            <option value="الثلاثاء">الثلاثاء</option>
+                                            <option value="الأربعاء">الأربعاء</option>
+                                            <option value="الخميس">الخميس</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>التوقيت</label>
+                                        <select id="teacher-time-1" dir="ltr" style="text-align: right;">
+                                            <option value="">-- اختر التوقيت --</option>
+                                            <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                            <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                            <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                            <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                            <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                            <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                            <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- مجموعة المواد الثانية -->
+                            <div class="subject-assignment-group">
+                                <div class="subject-assignment-header">
+                                    <span>المادة الثانية (اختيارية)</span>
+                                </div>
+                                <div class="form-row" style="margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>القسم</label>
+                                        <select id="teacher-dept-2">
+                                            <option value="">-- اختر القسم --</option>
+                                            <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                            <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                            <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الفرع</label>
+                                        <select id="teacher-branch-2">
+                                            <option value="">-- اختر الفرع --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المرحلة</label>
+                                        <select id="teacher-stage-2">
+                                            <option value="">-- اختر المرحلة --</option>
+                                            <option value="الأولى">المرحلة الأولى</option>
+                                            <option value="الثانية">المرحلة الثانية</option>
+                                            <option value="الثالثة">المرحلة الثالثة</option>
+                                            <option value="الرابعة">المرحلة الرابعة</option>
+                                            <option value="الخامسة">المرحلة الخامسة</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المادة</label>
+                                        <select id="teacher-subject-2">
+                                            <option value="">-- اختر المادة --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الكود</label>
+                                        <input type="text" id="teacher-code-2" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="يتولد تلقائياً (5 أرقام وحرف)">
+                                    </div>
+                                </div>
+                                <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>اليوم</label>
+                                        <select id="teacher-day-2">
+                                            <option value="">-- اختر اليوم --</option>
+                                            <option value="الأحد">الأحد</option>
+                                            <option value="الإثنين">الإثنين</option>
+                                            <option value="الثلاثاء">الثلاثاء</option>
+                                            <option value="الأربعاء">الأربعاء</option>
+                                            <option value="الخميس">الخميس</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>التوقيت</label>
+                                        <select id="teacher-time-2" dir="ltr" style="text-align: right;">
+                                            <option value="">-- اختر التوقيت --</option>
+                                            <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                            <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                            <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                            <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                            <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                            <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                            <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- مجموعة المواد الثالثة -->
+                            <div class="subject-assignment-group">
+                                <div class="subject-assignment-header">
+                                    <span>المادة الثالثة (اختيارية)</span>
+                                </div>
+                                <div class="form-row" style="margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>القسم</label>
+                                        <select id="teacher-dept-3">
+                                            <option value="">-- اختر القسم --</option>
+                                            <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                            <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                            <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الفرع</label>
+                                        <select id="teacher-branch-3">
+                                            <option value="">-- اختر الفرع --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المرحلة</label>
+                                        <select id="teacher-stage-3">
+                                            <option value="">-- اختر المرحلة --</option>
+                                            <option value="الأولى">المرحلة الأولى</option>
+                                            <option value="الثانية">المرحلة الثانية</option>
+                                            <option value="الثالثة">المرحلة الثالثة</option>
+                                            <option value="الرابعة">المرحلة الرابعة</option>
+                                            <option value="الخامسة">المرحلة الخامسة</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>المادة</label>
+                                        <select id="teacher-subject-3">
+                                            <option value="">-- اختر المادة --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الكود</label>
+                                        <input type="text" id="teacher-code-3" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="يتولد تلقائياً (5 أرقام وحرف)">
+                                    </div>
+                                </div>
+                                <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                                    <div class="form-group">
+                                        <label>اليوم</label>
+                                        <select id="teacher-day-3">
+                                            <option value="">-- اختر اليوم --</option>
+                                            <option value="الأحد">الأحد</option>
+                                            <option value="الإثنين">الإثنين</option>
+                                            <option value="الثلاثاء">الثلاثاء</option>
+                                            <option value="الأربعاء">الأربعاء</option>
+                                            <option value="الخميس">الخميس</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>التوقيت</label>
+                                        <select id="teacher-time-3" dir="ltr" style="text-align: right;">
+                                            <option value="">-- اختر التوقيت --</option>
+                                            <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                            <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                            <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                            <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                            <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                            <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                            <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- بيانات الدخول المولدة تلقائياً للمدرس -->
+                            <div class="form-row" style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px dashed #cbd5e1; margin-top: 15px; margin-bottom: 5px;">
+                                <div class="form-group">
+                                    <label>اسم المستخدم (يوزر نيم للدخول)</label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <input type="text" id="teacher-username" placeholder="يتولد تلقائياً" dir="ltr" style="font-weight: bold;">
+                                        <button type="button" class="btn btn-secondary" id="btn-gen-form-username" title="توليد يوزر نيم جديد" style="padding: 0 12px; cursor: pointer;">توليد</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>كلمة المرور (باسوورد للدخول)</label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <input type="text" id="teacher-password" placeholder="تتولد تلقائياً" dir="ltr" style="font-weight: bold;">
+                                        <button type="button" class="btn btn-secondary" id="btn-gen-form-password" title="توليد باسوورد جديد" style="padding: 0 12px; cursor: pointer;">توليد</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="text-align: left; margin-top: 15px;">
+                                <button type="submit" class="btn btn-primary" id="save-teacher-btn">إضافة المدرس</button>
+                                <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display: none; color: black; border: 1px solid #cbd5e1; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 10px;">إلغاء</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card users-list-card">
+                        <h3> المدرسين المسجلين</h3>
+                        <div class="form-group" style="max-width: 300px; margin-bottom: 20px;">
+                            <label>عرض مدرسين:</label>
+                            <select id="filter-institute">
+                                <option value="girls">معهد البنات</option>
+                                <option value="boys">معهد البنين</option>
+                            </select>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>التسلسل</th>
+                                        <th>الاسم الرباعي</th>
+                                        <th>الاختصاص العام</th>
+                                        <th>الاختصاص الدقيق</th>
+                                        <th>القسم</th>
+                                        <th>الفرع</th>
+                                        <th>المرحلة</th>
+                                        <th>المادة</th>
+                                        <th>الكود</th>
+                                        <th>اليوم</th>
+                                        <th>التوقيت</th>
+                                        <th>سنة التخرج</th>
+                                        <th>تاريخ التولد</th>
+                                        <th>رقم الهاتف</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-teachers-list">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div> <!-- End users-list-card -->
+                    </div> <!-- End teachers-profiles-container -->
+
+                    <!-- Container 2: Teachers Accounts & Credentials Generator Register -->
+                    <div id="teachers-accounts-container" style="display: none;">
+                        
+                        <div style="margin-bottom: 20px; display: flex; justify-content: flex-start;">
+                            <button type="button" class="btn btn-secondary" id="btn-return-teachers-profiles" style="background: #f1f5f9; color: #1e3a8a; border: 1.5px solid #cbd5e1; font-weight: 800; cursor: pointer; padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
+                                العودة لاستمارة وتخصصات المدرسين
+                            </button>
+                        </div>
+
+                        <!-- Account Stats Grid -->
+                        <div class="tracking-stats-grid">
+                            <div class="stat-card" id="stat-card-acc-total">
+                                <div class="stat-icon stat-icon-blue"></div>
+                                <div class="stat-info">
+                                    <span class="stat-label" id="stat-label-acc-total">إجمالي مدرسي المعهدين</span>
+                                    <h3 id="stat-acc-total">0</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card" id="stat-card-acc-girls">
+                                <div class="stat-icon stat-icon-purple"></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">معهد البنات</span>
+                                    <h3 id="stat-acc-girls">0</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card" id="stat-card-acc-boys">
+                                <div class="stat-icon stat-icon-green"></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">معهد البنين</span>
+                                    <h3 id="stat-acc-boys">0</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon stat-icon-gold"></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">الحسابات المفعلة للدخول</span>
+                                    <h3 id="stat-acc-active">0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Accounts Register Card -->
+                        <div class="card">
+                            <div class="card-header-flex">
+                                <div>
+                                    <h3> سجل توليد حسابات المدرسين والمدرسات (اليوزر نيم والباسوورد)</h3>
+                                    <p class="card-subtitle">توليد وتعيين اسم المستخدم وكلمة المرور لجميع مدرسي ومدرسات معهد البنات ومعهد البنين مع إمكانية الدخول الفوري وتصدير الكشوفات.</p>
+                                </div>
+                                <div class="tracking-actions-btns">
+                                    <button type="button" class="btn btn-primary" id="btn-generate-all-teachers-accounts" style="background: #2563eb; color: #fff;">
+                                        توليد يوزر وباسوورد للجميع
+                                    </button>
+                                    <button type="button" class="btn btn-export" id="btn-export-teachers-accounts">
+                                        تصدير كشف الحسابات (CSV)
+                                    </button>
+                                    <button type="button" class="btn btn-print" id="btn-print-teachers-accounts" onclick="window.print()">
+                                        طباعة الكشف
+                                    </button>
+                                    <button type="button" class="btn" id="btn-reset-all-teachers-schedule" style="background: #dc2626; color: #fff;">
+                                        حذف حسابات المدرسين وتهيئة الجدول
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Search and Filters -->
+                            <div class="tracking-filter-bar">
+                                <div class="filter-item search-filter">
+                                    <label>بحث بالاسم أو اليوزر أو المادة:</label>
+                                    <input type="text" id="account-search-input" placeholder="اكتب اسم المدرس، اسم المستخدم، المادة، أو الكود...">
+                                </div>
+                                <div class="filter-item">
+                                    <label>المعهد:</label>
+                                    <select id="account-filter-institute">
+                                        <option value="all">كلا المعهدين (البنات والبنين)</option>
+                                        <option value="girls">معهد البنات فقط</option>
+                                        <option value="boys">معهد البنين فقط</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item">
+                                    <label>حالة الحساب:</label>
+                                    <select id="account-filter-status">
+                                        <option value="all">جميع الحسابات</option>
+                                        <option value="generated">الحسابات المولدة والمفعلة</option>
+                                        <option value="pending">بانتظار التوليد</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Accounts Table -->
+                            <div class="table-responsive">
+                                <table class="users-table tracking-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 45px;">#</th>
+                                            <th>اسم المدرس / المدرسة</th>
+                                            <th>المعهد</th>
+                                            <th>القسم والمادة</th>
+                                            <th>كود المادة</th>
+                                            <th>اسم المستخدم (يوزر نيم)</th>
+                                            <th>كلمة المرور (الباسوورد)</th>
+                                            <th>حالة الحساب</th>
+                                            <th style="width: 140px;">إجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teachers-accounts-tbody">
+                                        <!-- Rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="accounts-empty-state" class="empty-state" style="display: none; padding: 40px; text-align: center; color: #64748b;">
+                                <p style="font-size: 1.15rem;">لا يوجد مدرسين مطابقين لمعايير البحث المحددة.</p>
+                            </div>
+                        </div>
+
+                    </div> <!-- End teachers-accounts-container -->
+                </div> <!-- End Teachers View -->
+
+                <!-- Visitor & Activity Tracking View -->
+                <div id="tracking-management-view" class="dashboard-view" style="display: none;">
+                    
+                    <!-- Stats Cards -->
+                    <div class="tracking-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon stat-icon-blue"></div>
+                            <div class="stat-info">
+                                <span class="stat-label">إجمالي النشاطات</span>
+                                <h3 id="stat-total-logs">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon stat-icon-green"></div>
+                            <div class="stat-info">
+                                <span class="stat-label">نشاط المدرسين</span>
+                                <h3 id="stat-teachers-logs">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon stat-icon-purple"></div>
+                            <div class="stat-info">
+                                <span class="stat-label">نشاط الإدارات</span>
+                                <h3 id="stat-admin-logs">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon stat-icon-gold"></div>
+                            <div class="stat-info">
+                                <span class="stat-label">آخر نشاط مسجل</span>
+                                <h3 id="stat-latest-time" style="font-size: 1.1rem;">-</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Tracking Logs Card -->
+                    <div class="card tracking-card">
+                        <div class="card-header-flex">
+                            <div>
+                                <h3> سجل تتبع الزوار والنشاطات (المدرسين والإدارات)</h3>
+                                <p class="card-subtitle">متابعة تفصيلية لدخول الكادر، كلمات المرور، الأقسام المزارة، والأداء المنجز على الموقع.</p>
+                            </div>
+                            <div class="tracking-actions-btns">
+                                <button type="button" class="btn btn-export" id="btn-export-logs">
+                                     تصدير إكسل (CSV)
+                                </button>
+                                <button type="button" class="btn btn-print" id="btn-print-logs" onclick="window.print()">
+                                     طباعة التقرير
+                                </button>
+                                <button type="button" class="btn btn-clear-logs" id="btn-clear-logs">
+                                     تفريغ السجل
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filters Row -->
+                        <div class="tracking-filter-bar">
+                            <div class="filter-item search-filter">
+                                <label>بحث سريع:</label>
+                                <input type="text" id="tracking-search" placeholder="ابحث بالاسم، اسم المستخدم، أو الإجراء...">
+                            </div>
+                            <div class="filter-item">
+                                <label>تصفية الرتبة:</label>
+                                <select id="tracking-role-filter">
+                                    <option value="all">جميع الرتب</option>
+                                    <option value="teacher">مدرسي المعهد فقط</option>
+                                    <option value="director">مدراء المعهد فقط</option>
+                                    <option value="assistant">المعاونين فقط</option>
+                                    <option value="staff">الإداريين فقط</option>
+                                    <option value="admin">الأدمن العام</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>الموقع المزار:</label>
+                                <select id="tracking-page-filter">
+                                    <option value="all">جميع المواقع والأقسام</option>
+                                    <option value="dashboard">لوحة التحكم</option>
+                                    <option value="boys">معهد البنين</option>
+                                    <option value="girls">معهد البنات</option>
+                                    <option value="mail">بريد الإدارة</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>نوع الحركة:</label>
+                                <select id="tracking-action-filter">
+                                    <option value="all">جميع الحركات</option>
+                                    <option value="auth">تسجيل دخول / خروج</option>
+                                    <option value="grades">درجات وفتح مواد</option>
+                                    <option value="admin">إجراءات إدارية</option>
+                                    <option value="mail">مراسلات وبريد</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Logs Table -->
+                        <div class="table-responsive">
+                            <table class="users-table tracking-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 45px;">#</th>
+                                        <th>اسم الزائر والرتبة</th>
+                                        <th>اسم المستخدم</th>
+                                        <th>كلمة المرور (الباسوورد)</th>
+                                        <th>توقيت الدخول / الحركة</th>
+                                        <th>الموقع الذي زاره</th>
+                                        <th>ما قام به من أداء بالتفصيل</th>
+                                        <th>نوع الإجراء</th>
+                                        <th style="width: 80px;">تفاصيل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tracking-tbody">
+                                    <!-- Logs populated dynamically by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="tracking-empty-state" class="empty-state" style="display: none; padding: 40px; text-align: center; color: #64748b;">
+                            <p style="font-size: 1.2rem;">لا توجد سجلات تتبع مطابقة لخيارات البحث المحددة.</p>
+                        </div>
+                    </div>
+
+                </div> <!-- End Tracking View -->
+
+                <!-- Boys Results Management View (Independent) -->
+                <div id="results-boys-view" class="dashboard-view" style="display: none;">
+                    
+                    <!-- Notice Banner -->
+                    <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-right: 5px solid #0284c7; padding: 20px 25px; margin-bottom: 25px;">
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="font-size: 1.8rem; line-height: 1;"></div>
+                            <div>
+                                <h3 style="margin: 0 0 8px 0; color: #0369a1; font-size: 1.2rem;">بوابة نتائج معهد الفنون الجميلة للبنين (رابط مستقل تماماً)</h3>
+                                <p style="margin: 0; color: #334155; line-height: 1.6; font-size: 0.95rem;">
+                                    هذه الواجهة مخصصة حصراً لطلبة <strong>معهد الفنون الجميلة للبنين</strong>. الرابط معزول تماماً ومستقل، ولا يتيح للطالب الوصول إلى لوحة التحكم أو التطبيق الداخلي. 
+                                    <strong>البيانات متصلة ولحظية:</strong> تظهر النتائج للطلبة فور تسجيلها وتحديثها في ماستر شيت البنين.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boys Main Card -->
+                    <div class="card" style="border-top: 5px solid #0284c7; max-width: 850px; margin: 0 auto 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 14px;">
+                            <h3 style="margin: 0; color: #0369a1; font-size: 1.3rem; display: flex; align-items: center; gap: 10px;">
+                                 نتائج طلبة معهد البنين
+                            </h3>
+                            <span style="background: #e0f2fe; color: #0369a1; font-size: 0.85rem; padding: 5px 14px; border-radius: 20px; font-weight: bold;">بوابة بنين مستقلة</span>
+                        </div>
+
+                        <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                            الرابط العام المباشر لاستعلام نتائج طلبة معهد البنين:
+                        </p>
+
+                        <!-- Direct Link Box -->
+                        <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+                            <label style="font-size: 0.85rem; color: #475569; display: block; margin-bottom: 8px; font-weight: bold;">الرابط المباشر للطلبة:</label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="res-link-boys" readonly dir="ltr" style="font-size: 0.95rem; font-weight: bold; color: #0369a1; background: #fff; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 10px 14px; flex: 1; cursor: pointer;" onclick="this.select();">
+                                <button type="button" class="btn btn-primary" id="btn-copy-boys-url" style="background: #0284c7; padding: 10px 20px; font-size: 0.95rem; border-radius: 8px; white-space: nowrap; cursor: pointer;">
+                                    نسخ الرابط
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Single Student Link Generator -->
+                        <div style="background: #f0fdf4; border: 1.5px dashed #86efac; border-radius: 10px; padding: 16px; margin-bottom: 24px;">
+                            <label style="font-size: 0.9rem; color: #166534; font-weight: bold; display: block; margin-bottom: 8px;">
+                                توليد رابط مباشر لطالب معين (اختياري):
+                            </label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="stu-id-boys-input" placeholder="أدخل رقم الطالب (مثال: 101)" dir="ltr" style="font-size: 0.95rem; padding: 10px 14px; border: 1.5px solid #86efac; border-radius: 8px; flex: 1;">
+                                <button type="button" class="btn" id="btn-copy-boys-stu-url" style="background: #16a34a; color: #fff; padding: 10px 18px; font-size: 0.9rem; border-radius: 8px; white-space: nowrap; border: none; cursor: pointer; font-weight: bold;">
+                                    نسخ رابط الطالب
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Actions Row -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                            <a href="master-sheet-boys.html" target="_blank" class="btn" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
+                                ماستر شيت البنين (A3) ↗
+                            </a>
+                            <a href="student-result.html" target="_blank" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #f1f5f9; color: #1e3a8a; border: 1.5px solid #cbd5e1; font-weight: bold;">
+                                معاينة نتائج البنين
+                            </a>
+                            <button type="button" class="btn" id="btn-copy-boys-msg" style="flex: 1.2; background: #22c55e; color: #fff; border: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                نسخ رسالة واتساب للطلبة
+                            </button>
+                        </div>
+                    </div>
+                </div> <!-- End Boys Results View -->
+
+                <!-- Girls Results Management View (Independent) -->
+                <div id="results-girls-view" class="dashboard-view" style="display: none;">
+                    
+                    <!-- Notice Banner -->
+                    <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-right: 5px solid #0284c7; padding: 20px 25px; margin-bottom: 25px;">
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="font-size: 1.8rem; line-height: 1;"></div>
+                            <div>
+                                <h3 style="margin: 0 0 8px 0; color: #0369a1; font-size: 1.2rem;">بوابة نتائج معهد الفنون الجميلة للبنات (رابط مستقل تماماً)</h3>
+                                <p style="margin: 0; color: #334155; line-height: 1.6; font-size: 0.95rem;">
+                                    هذه الواجهة مخصصة حصراً لطالبات <strong>معهد الفنون الجميلة للبنات</strong>. الرابط معزول تماماً ومستقل، ولا يتيح للطالبة الوصول إلى لوحة التحكم أو التطبيق الداخلي. 
+                                    <strong>البيانات متصلة ولحظية:</strong> تظهر النتائج للطالبات فور تسجيلها وتحديثها في ماستر شيت البنات.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Girls Main Card -->
+                    <div class="card" style="border-top: 5px solid #0284c7; max-width: 850px; margin: 0 auto 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 14px;">
+                            <h3 style="margin: 0; color: #0369a1; font-size: 1.3rem; display: flex; align-items: center; gap: 10px;">
+                                 نتائج طالبات معهد البنات
+                            </h3>
+                            <span style="background: #e0f2fe; color: #0369a1; font-size: 0.85rem; padding: 5px 14px; border-radius: 20px; font-weight: bold;">بوابة بنات مستقلة</span>
+                        </div>
+
+                        <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                            الرابط العام المباشر لاستعلام نتائج طالبات معهد البنات:
+                        </p>
+
+                        <!-- Direct Link Box -->
+                        <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+                            <label style="font-size: 0.85rem; color: #475569; display: block; margin-bottom: 8px; font-weight: bold;">الرابط المباشر للطالبات:</label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="res-link-girls" readonly dir="ltr" style="font-size: 0.95rem; font-weight: bold; color: #0369a1; background: #fff; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 10px 14px; flex: 1; cursor: pointer;" onclick="this.select();">
+                                <button type="button" class="btn btn-primary" id="btn-copy-girls-url" style="background: #0284c7; padding: 10px 20px; font-size: 0.95rem; border-radius: 8px; white-space: nowrap; cursor: pointer;">
+                                    نسخ الرابط
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Single Student Link Generator -->
+                        <div style="background: #f0fdf4; border: 1.5px dashed #86efac; border-radius: 10px; padding: 16px; margin-bottom: 24px;">
+                            <label style="font-size: 0.9rem; color: #166534; font-weight: bold; display: block; margin-bottom: 8px;">
+                                توليد رابط مباشر لطالبة معينة (اختياري):
+                            </label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="stu-id-girls-input" placeholder="أدخل رقم الطالبة (مثال: 101)" dir="ltr" style="font-size: 0.95rem; padding: 10px 14px; border: 1.5px solid #86efac; border-radius: 8px; flex: 1;">
+                                <button type="button" class="btn" id="btn-copy-girls-stu-url" style="background: #16a34a; color: #fff; padding: 10px 18px; font-size: 0.9rem; border-radius: 8px; white-space: nowrap; border: none; cursor: pointer; font-weight: bold;">
+                                    نسخ رابط الطالبة
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Actions Row -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                            <a href="master-sheet-girls.html" target="_blank" class="btn" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
+                                ماستر شيت البنات (A3) ↗
+                            </a>
+                            <a href="student-result-girls.html" target="_blank" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #f1f5f9; color: #1e3a8a; border: 1.5px solid #cbd5e1; font-weight: bold;">
+                                معاينة نتائج البنات
+                            </a>
+                            <button type="button" class="btn" id="btn-copy-girls-msg" style="flex: 1.2; background: #22c55e; color: #fff; border: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                                نسخ رسالة واتساب للطالبات
+                            </button>
+                        </div>
+                    </div>
+                </div> <!-- End Girls Results View -->
+
+                <!-- Toast for Copy Feedback -->
+                <div id="result-link-toast" style="display: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 9999; font-weight: bold; font-size: 0.95rem; align-items: center; gap: 10px;">
+                     <span id="result-link-toast-text">تم نسخ الرابط بنجاح!</span>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Teacher Account Modal -->
+    <div id="edit-account-modal" class="custom-modal" style="display: none;">
+        <div class="custom-modal-content" style="max-width: 500px;">
+            <div class="custom-modal-header">
+                <h3 id="modal-account-teacher-name">تعديل بيانات حساب المدرس</h3>
+                <span class="custom-modal-close" id="modal-account-close">&times;</span>
+            </div>
+            <div class="custom-modal-body">
+                <input type="hidden" id="modal-acc-inst">
+                <input type="hidden" id="modal-acc-idx">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>اسم المدرس / المدرسة:</label>
+                    <input type="text" id="modal-acc-name" readonly style="background:#f1f5f9; font-weight:bold;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>المعهد:</label>
+                    <input type="text" id="modal-acc-inst-title" readonly style="background:#f1f5f9;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>اسم المستخدم (يوزر نيم للدخول):</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="modal-acc-username" dir="ltr" style="font-weight:bold; flex:1;">
+                        <button type="button" class="btn btn-secondary" id="btn-modal-regen-user" title="توليد يوزر نيم جديد" style="cursor:pointer; padding:0 12px;">توليد</button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>كلمة المرور (الباسوورد):</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="modal-acc-password" dir="ltr" style="font-weight:bold; flex:1;">
+                        <button type="button" class="btn btn-secondary" id="btn-modal-regen-pwd" title="توليد باسوورد جديد" style="cursor:pointer; padding:0 12px;">توليد</button>
+                    </div>
+                </div>
+            </div>
+            <div class="custom-modal-footer">
+                <button type="button" class="btn btn-primary" id="btn-modal-save-account">حفظ وتفعيل الحساب</button>
+                <button type="button" class="btn btn-secondary" id="btn-modal-cancel-account" style="margin-right:10px; color:#334155; border:1px solid #cbd5e1;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Details Modal -->
+    <div id="activity-modal" class="custom-modal" style="display: none;">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h3 id="modal-activity-title">تفاصيل الحركة والأداء</h3>
+                <span class="custom-modal-close" id="modal-activity-close">&times;</span>
+            </div>
+            <div class="custom-modal-body" id="modal-activity-body">
+                <!-- Injected via JS -->
+            </div>
+            <div class="custom-modal-footer">
+                <button type="button" class="btn btn-secondary" id="modal-activity-btn-close">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="activity-tracker.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

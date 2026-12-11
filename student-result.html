@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>بوابة نتائج الطلبة | معهد الفنون الجميلة للبنين</title>
+    <link rel="stylesheet" href="fonts.css?v=1.0">
+    <link rel="stylesheet" href="student-result.css?v=3.2">
+
+    <!-- html2pdf.js for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- html2canvas for high-res PNG export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <!-- 1. Top Navbar (Screen only) -->
+    <nav class="top-navbar no-print">
+        <div class="nav-brand">
+            <img src="student-logo.png" alt="شعار معهد الفنون الجميلة">
+            <div class="nav-brand-text">
+                <h1>معهد الفنون الجميلة للبنين</h1>
+                <p>بوابة الاستعلام الإلكتروني المستقلة عن نتائج الطلبة</p>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn-nav btn-print" onclick="printStudentResult()" title="طباعة الاستمارة الرسمية">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span>طباعة النتيجة</span>
+            </button>
+
+            <button class="btn-nav btn-save-img" onclick="saveStudentResultAsImage()" title="حفظ كصورة PNG بجودة عالية">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>حفظ كصورة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2. Search Toolbar (Screen only) -->
+    <header class="search-container no-print">
+        <div class="search-card">
+            <div class="search-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>الاستعلام عن نتيجة الطالب</span>
+            </div>
+
+            <form id="search-form" class="search-form">
+                <div class="search-input-group">
+                    <input 
+                        type="text" 
+                        id="search-stuid-input" 
+                        placeholder="أدخل رقم الطالب (مثال: 101) واضغط بحث..." 
+                        autocomplete="off" 
+                        autofocus
+                    >
+                </div>
+                <button type="submit" class="search-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                    <span>عرض النتيجة</span>
+                </button>
+            </form>
+
+            <div class="search-help">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span>ملاحظة: يمكنك إدخال رقم الطالب مباشرة في خانة "رقم الطالب" داخل الشهادة أدناه أو في مربع البحث أعلاه.</span>
+            </div>
+
+            <div id="status-alert" class="status-alert"></div>
+        </div>
+    </header>
+
+    <!-- 3. Result Certificate Card (Exact Design from Image) -->
+    <main class="result-card-container">
+        <article class="certificate-card" id="certificate-to-export">
+            
+            <!-- Top Navy Header -->
+            <header class="cert-header">
+                <div class="cert-header-right">
+                    <h2>وزارة التربيـــــــــــــــــــــة</h2>
+                    <h3>المديرية العامة لإعداد المعلمين</h3>
+                    <h3>والتدريب والتطوير التربوي</h3>
+                </div>
+
+                <div class="cert-header-center">
+                    <div class="cert-header-institute" id="cert-institute-title">معهد الفنون الجميلة الصباحي للبنين</div>
+                    <div class="cert-header-subtitle">نتيجة الطالب للعام الدراسي</div>
+                    <div class="cert-header-year" id="cert-year-round">2026 - 2027 الدور الاول</div>
+                </div>
+
+                <div class="cert-header-left">
+                    <div class="cert-logo-badge">
+                        <img src="student-logo.png" alt="شعار معهد الفنون الجميلة للبنين">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Card Body with Steel Blue Background -->
+            <div class="cert-body">
+                
+                <!-- Fields Grid (Yellow tags on right, white inputs on left) -->
+                <div class="cert-fields-grid">
+                    
+                    <!-- Row 1: رقم الطالب (Editable) | اسم الطالب (Readonly) -->
+                    <div class="cert-row cert-row-two">
+                        <!-- رقم الطالب: الحقل الوحيد الذي يمكن الكتابة به -->
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-stuid">رقم الطالب</label>
+                            <input 
+                                type="text" 
+                                id="card-input-stuid" 
+                                class="cert-field-input editable-field" 
+                                placeholder="أدخل الرقم هنا..." 
+                                title="الحقل الوحيد القابل للتعديل - اضغط Enter للبحث"
+                            >
+                        </div>
+
+                        <!-- اسم الطالب: للقراءة فقط -->
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-stuname">اسم الطالب</label>
+                            <input 
+                                type="text" 
+                                id="card-input-stuname" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Row 2: النتيجة (Readonly) | الترتيب (Readonly) -->
+                    <div class="cert-row cert-row-two">
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-result">النتيجة</label>
+                            <input 
+                                type="text" 
+                                id="card-input-result" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-rank">الترتيب</label>
+                            <input 
+                                type="text" 
+                                id="card-input-rank" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Row 3: القسم (Readonly) | الفرع (Readonly) | المرحلة الدراسية (Readonly) -->
+                    <div class="cert-row cert-row-three">
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-dept">القسم</label>
+                            <input 
+                                type="text" 
+                                id="card-input-dept" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-branch">الفرع</label>
+                            <input 
+                                type="text" 
+                                id="card-input-branch" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+
+                        <div class="cert-field-group">
+                            <label class="cert-field-label" for="card-input-stage">المرحلة الدراسية</label>
+                            <input 
+                                type="text" 
+                                id="card-input-stage" 
+                                class="cert-field-input readonly-field" 
+                                readonly 
+                                placeholder="---"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Subjects & Grades Table with Vertical Rotated Headers -->
+                <div class="cert-table-wrap">
+                    <table class="cert-table" id="cert-grades-table">
+                        <thead>
+                            <tr id="cert-table-thead-tr">
+                                <!-- Populated dynamically based on student curriculum -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="cert-table-tbody-tr">
+                                <!-- Populated dynamically with student grades -->
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary Info Row -->
+                <div class="cert-summary-row no-print" dir="rtl">
+                    <div class="cert-summary-item" dir="rtl"><span>عدد المواد:</span> <span id="summary-count">-</span></div>
+                    <div class="cert-summary-item" dir="rtl"><span>المجموع الكلي:</span> <span id="summary-total">-</span></div>
+                    <div class="cert-summary-item" dir="rtl"><span>المعدل:</span> <span id="summary-avg">-</span></div>
+                </div>
+
+                <!-- Director Signature Section -->
+                <div class="cert-signature-row" dir="rtl">
+                    <div class="cert-signature-box">
+                        <div class="cert-signature-title">توقيع المدير</div>
+                        <div class="cert-signature-space" aria-label="مكان التوقيع">
+                            <img src="director-boys-signature.png" alt="توقيع مدير المعهد علي ناجح عبد الزهرة" class="cert-signature-img">
+                        </div>
+                        <div class="cert-signature-name">علي ناجح عبد الزهرة</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Yellow Footer -->
+            <footer class="cert-footer">
+                تصميم وبرمجة م.م صفاء هادي عبد العالي مدير قسم الاعداد والتدريب 2026
+            </footer>
+
+        </article>
+    </main>
+
+    <!-- Logic Script -->
+    <script src="student-result.js?v=20261114_2"></script>
+</body>
+</html>

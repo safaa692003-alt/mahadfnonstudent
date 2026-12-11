@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>بريد الإدارة والأرشفة الإلكترونية - معهد الفنون الجميلة</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-mail.css">
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body class="mail-page-body">
+
+    <!-- الرأس الرئيسي للموقع -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo right-logo">
+                <img src="doc_logo.jpg" alt="شعار وزارة التربية">
+            </div>
+            
+            <div class="header-titles">
+                <h2 class="animate-title">وزارة التربية</h2>
+                <h3 class="animate-subtitle">المديرية العامة لاعداد المعلمين والتدريب والتطوير التربوي</h3>
+                <h3 class="animate-subtitle animate-dept">مديرية تربية المثنى</h3>
+                
+                <div class="institutes-row animate-institutes">
+                    <div class="institute-name female-institute">
+                        <h4>معهد الفنون الجميلة الصباحي للبنات</h4>
+                    </div>
+                    <span class="divider"></span>
+                    <div class="institute-name male-institute">
+                        <h4>معهد الفنون الجميلة الصباحي للبنين</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="logo left-logo">
+                <img src="logo.png" alt="شعار المعهد">
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html"> الصفحة الرئيسية</a></li>
+                <li><a href="girls-institute.html"> معهد الفنون الجميلة للبنات</a></li>
+                <li><a href="boys-institute.html"> معهد الفنون الجميلة للبنين</a></li>
+                <li><a href="admin-mail.html" class="active"> بريد الادارة</a></li>
+                <li><a href="dashboard.html"> لوحة التحكم</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="mail-container">
+
+        <!-- لوحة الترحيب والإحصائيات -->
+        <section class="page-hero-banner">
+            <div class="banner-content">
+                <div class="banner-title-group">
+                    <h1>
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                        <span>بريد الإدارة والأرشفة الإلكترونية</span>
+                    </h1>
+                    <p>منظومة توثيق وحفظ الكتب الإدارية والأوامر والبريد الرسمي برقم وتاريخ الكتاب والمرفقات (PDF و صور JPG / PNG)</p>
+                </div>
+
+                <div class="banner-stats">
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-total-books">0</span>
+                        <span class="stat-label">إجمالي الكتب المؤرشفة</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-girls-books">0</span>
+                        <span class="stat-label">معهد البنات الصباحي</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-boys-books">0</span>
+                        <span class="stat-label">معهد البنين الصباحي</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط حالة جلسة المدير -->
+        <div class="director-session-bar" id="director-session-bar">
+            <div class="director-info-left">
+                <div class="director-badge-icon">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <div class="director-details">
+                    <span class="director-status-tag">صلاحية دخول المدير</span>
+                    <strong id="director-name-display">جاري التحقق من هوية المدير...</strong>
+                    <span class="director-scope-tag" id="director-scope-display"></span>
+                </div>
+            </div>
+            <div class="director-actions-right">
+                <button type="button" class="btn-director-switch" id="btn-director-switch-account" title="تبديل حساب المدير أو تسجيل الدخول بحساب آخر">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>تسجيل دخول / تبديل حساب المدير</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- أزرار التقسيم والتبديل بين المعهدين (أيقونتان فقط) -->
+        <div class="institute-switch-wrapper">
+            <button type="button" class="switch-btn girls-tab active" data-inst="girls" id="tab-girls">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="5"></circle>
+                    <path d="M12 13v8"></path>
+                    <path d="M9 18h6"></path>
+                </svg>
+                <span>معهد الفنون الجميلة الصباحي للبنات</span>
+                <span class="inst-count" id="count-girls-badge">0</span>
+            </button>
+
+            <button type="button" class="switch-btn boys-tab" data-inst="boys" id="tab-boys">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="10" cy="14" r="5"></circle>
+                    <path d="M19 5l-5.4 5.4"></path>
+                    <path d="M19 5h-5"></path>
+                    <path d="M19 5v5"></path>
+                </svg>
+                <span>معهد الفنون الجميلة الصباحي للبنين</span>
+                <span class="inst-count" id="count-boys-badge">0</span>
+            </button>
+        </div>
+
+        <!-- شريط أدوات البحث والفلترة والإضافة -->
+        <div class="mail-toolbar">
+            <div class="toolbar-left">
+                <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="mail-search-input" placeholder="بحث برقم الكتاب، التاريخ، الموضوع، أو جهة الإصدار...">
+                </div>
+
+                <select id="toolbar-category-filter" class="category-filter-select">
+                    <option value="all">جميع تصنيفات البريد</option>
+                    <option value="orders">أوامر إدارية</option>
+                    <option value="ministerial">كتب وزارية واردة</option>
+                    <option value="outgoing">كتب صادرة للمديرية</option>
+                    <option value="exams">لجان امتحانية وكونترول</option>
+                    <option value="appreciation">شكر وتقدير</option>
+                    <option value="leaves">مباشرة وانفكاك</option>
+                    <option value="general">إعمامات عامة</option>
+                </select>
+
+                <select id="toolbar-file-filter" class="file-filter-select">
+                    <option value="all">جميع المرفقات</option>
+                    <option value="pdf">مستندات PDF فقط</option>
+                    <option value="image">صور (JPG / PNG) فقط</option>
+                </select>
+            </div>
+
+            <div class="toolbar-right">
+                <button type="button" class="btn-quick-template" id="open-templates-menu-btn">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>قوالب البريد الجاهزة</span>
+                </button>
+
+                <button type="button" class="btn-add-mail" id="open-add-mail-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <span>+ إضافة وحفظ بريد جديد</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التصنيفات السريعة (Pills) -->
+        <div class="quick-categories-bar">
+            <button type="button" class="cat-pill active" data-cat="all">الكل</button>
+            <button type="button" class="cat-pill" data-cat="orders">أوامر إدارية</button>
+            <button type="button" class="cat-pill" data-cat="ministerial">كتب وزارية</button>
+            <button type="button" class="cat-pill" data-cat="outgoing">كتب صادرة</button>
+            <button type="button" class="cat-pill" data-cat="exams">لجان الامتحانات</button>
+            <button type="button" class="cat-pill" data-cat="appreciation">شكر وتقدير</button>
+            <button type="button" class="cat-pill" data-cat="leaves">مباشرة وانفكاك</button>
+            <button type="button" class="cat-pill" data-cat="general">إعمامات</button>
+        </div>
+
+        <!-- القسم الأول: معهد الفنون الجميلة الصباحي للبنات -->
+        <section id="girls-institute-section" class="institute-mail-section girls-theme active-view">
+            <div class="inst-section-header">
+                <div class="inst-header-left">
+                    <div class="inst-badge-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="5"></circle>
+                            <path d="M12 13v8"></path>
+                            <path d="M9 18h6"></path>
+                        </svg>
+                    </div>
+                    <h2 class="inst-section-title">بريد معهد الفنون الجميلة الصباحي للبنات</h2>
+                </div>
+                <div class="inst-header-right">
+                    <span id="girls-count-header">0 كتاب إداري</span>
+                </div>
+            </div>
+
+            <!-- شبكة بطاقات بريد البنات -->
+            <div class="mail-cards-grid" id="girls-mail-grid">
+                <!-- يتم التوليد عبر JavaScript -->
+            </div>
+        </section>
+
+        <!-- القسم الثاني: معهد الفنون الجميلة الصباحي للبنين -->
+        <section id="boys-institute-section" class="institute-mail-section boys-theme">
+            <div class="inst-section-header">
+                <div class="inst-header-left">
+                    <div class="inst-badge-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="10" cy="14" r="5"></circle>
+                            <path d="M19 5l-5.4 5.4"></path>
+                            <path d="M19 5h-5"></path>
+                            <path d="M19 5v5"></path>
+                        </svg>
+                    </div>
+                    <h2 class="inst-section-title">بريد معهد الفنون الجميلة الصباحي للبنين</h2>
+                </div>
+                <div class="inst-header-right">
+                    <span id="boys-count-header">0 كتاب إداري</span>
+                </div>
+            </div>
+
+            <!-- شبكة بطاقات بريد البنين -->
+            <div class="mail-cards-grid" id="boys-mail-grid">
+                <!-- يتم التوليد عبر JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة منبثقة: إضافة وحفظ بريد إداري جديد -->
+    <div id="add-mail-modal" class="mail-modal-overlay">
+        <div class="mail-modal-content">
+            <div class="modal-header-banner">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                    <span>حفظ وأرشفة كتاب بريد رسمي</span>
+                </h2>
+                <button type="button" class="modal-close-btn close-add-modal">&times;</button>
+            </div>
+
+            <form id="add-mail-form" class="mail-form">
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="mail-institute-select">المعهد المستهدف <span style="color:red;">*</span></label>
+                        <select id="mail-institute-select" required>
+                            <option value="girls">معهد الفنون الجميلة الصباحي للبنات</option>
+                            <option value="boys">معهد الفنون الجميلة الصباحي للبنين</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="mail-category-select">قالب / نوع الكتاب <span style="color:red;">*</span></label>
+                        <select id="mail-category-select" required>
+                            <option value="orders">أمر إداري</option>
+                            <option value="ministerial">كتاب وزاري وارد</option>
+                            <option value="outgoing">كتاب صادر للمديرية</option>
+                            <option value="exams">لجان امتحانية وكونترول</option>
+                            <option value="appreciation">شكر وتقدير</option>
+                            <option value="leaves">مباشرة وانفكاك</option>
+                            <option value="general">إعمام عام</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="mail-book-number">رقم الكتاب الرسمي <span style="color:red;">*</span></label>
+                        <input type="text" id="mail-book-number" placeholder="مثال: 125 / و أو 304 / ص" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="mail-book-date" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>تاريخ الكتاب <span style="color:red;">*</span></span>
+                            <button type="button" id="btn-set-today-date" style="background:none; border:none; color:var(--ink-blue-accent); font-size:0.8rem; cursor:pointer; font-weight:bold;">اليوم</button>
+                        </label>
+                        <input type="date" id="mail-book-date" required>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="mail-sender">جهة الإصدار / الوارد</label>
+                    <input type="text" id="mail-sender" placeholder="مثال: المديرية العامة لإعداد المعلمين والتدريب والتطوير التربوي">
+                </div>
+
+                <div class="form-field">
+                    <label for="mail-subject">موضوع وعنوان الكتاب <span style="color:red;">*</span></label>
+                    <input type="text" id="mail-subject" placeholder="مثال: أمر إداري بتشكيل لجان رصد درجات الامتحانات النهائية" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="mail-notes">ملاحظات أو ملخص الكتاب</label>
+                    <textarea id="mail-notes" rows="2" placeholder="أدخل أي ملاحظات هامة أو قرارات يتضمنها الكتاب..."></textarea>
+                </div>
+
+                <!-- منطقة رفع الملفات (JPG, PNG, PDF) -->
+                <div class="form-field">
+                    <label>الملف المرفق (صورة JPG / PNG أو مستند PDF)</label>
+                    <div class="upload-dropzone" id="upload-dropzone">
+                        <input type="file" id="mail-attachment-input" accept="image/jpeg,image/png,image/jpg,application/pdf" style="display: none;">
+                        <div class="dropzone-content">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span class="dropzone-title">اضغط هنا لرفع الكتاب أو اسحب وأفلت الملف</span>
+                            <span class="dropzone-subtitle">يدعم صور الوثائق (JPG, PNG) والمستندات الرسمية (PDF)</span>
+                            <span class="dropzone-badge">معاينة فورية وتخزين دائم</span>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة الملف المختار -->
+                    <div class="file-selected-card" id="file-selected-card">
+                        <div class="file-details">
+                            <img id="file-thumb-preview" class="file-thumb-preview" src="" alt="معاينة الملف">
+                            <div>
+                                <strong id="selected-file-name" style="font-size: 0.95rem; color: var(--ink-blue-dark); display: block;">اسم الملف</strong>
+                                <span id="selected-file-size" style="font-size: 0.8rem; color: #64748b;">0 KB</span>
+                            </div>
+                        </div>
+                        <button type="button" class="file-remove-btn" id="remove-selected-file" title="إلغاء الملف المرفق">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel close-add-modal">إلغاء</button>
+                    <button type="submit" class="btn-save-mail">حفظ في أرشيف البريد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: اختيار القوالب الجاهزة -->
+    <div id="templates-picker-modal" class="mail-modal-overlay">
+        <div class="mail-modal-content" style="max-width: 700px;">
+            <div class="modal-header-banner">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                    </svg>
+                    <span>القوالب الإدارية الجاهزة للأرشفة</span>
+                </h2>
+                <button type="button" class="modal-close-btn close-add-modal">&times;</button>
+            </div>
+            
+            <div style="padding: 25px;">
+                <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">اختر أحد النماذج والقوالب الرسمية أدناه لتعبئة بيانات الكتاب بسرعة:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                    <div class="template-pick-card" data-cat="orders" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-orders">أمر إداري</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">أمر تشكيل لجان وتوزيع مهام</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب خاص بأوامر تشكيل لجان الامتحانات، اللجان التدقيقية، والمقررين.</p>
+                    </div>
+
+                    <div class="template-pick-card" data-cat="ministerial" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-ministerial">كتاب وزاري وارد</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">إعمامات وتعليمات الوزارة</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب توثيق الكتب والتعليمات الواردة من المديرية العامة وإدارة الوزارة.</p>
+                    </div>
+
+                    <div class="template-pick-card" data-cat="outgoing" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-outgoing">كتاب صادر للمديرية</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">رفع الجداول والمصادقات</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب للكتب الصادرة من إدارة المعهد متضمنة إرسال الدرجات والماستر شيت.</p>
+                    </div>
+
+                    <div class="template-pick-card" data-cat="exams" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-exams">لجان امتحانية وكونترول</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">محاضر الكونترول والتدقيق</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب توثيق محاضر اللجان الامتحانية وجداول السعي والمراقبات.</p>
+                    </div>
+
+                    <div class="template-pick-card" data-cat="appreciation" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-appreciation">شكر وتقدير</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">كتب التثمين والشكر</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب كتب الشكر والتقدير الصادرة أو الواردة للأساتذة والطلبة المتميزين.</p>
+                    </div>
+
+                    <div class="template-pick-card" data-cat="leaves" style="border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; background: #fff;">
+                        <span class="category-tag cat-leaves">مباشرة وانفكاك</span>
+                        <h4 style="margin: 8px 0 4px; color: var(--ink-blue-dark);">المباشرات والانفكاكات</h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin: 0;">قالب لتثبيت أوامر مباشرة الكوادر التدريسية والإدارية أو الانفكاك.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: معاينة وتنزيل المرفق بالحجم الكامل (Image / PDF Viewer) -->
+    <div id="preview-modal" class="mail-modal-overlay">
+        <div class="mail-modal-content preview-modal-content">
+            <div class="modal-header-banner">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>معاينة وثيقة الكتاب الإداري</span>
+                </h2>
+                <button type="button" class="modal-close-btn close-add-modal">&times;</button>
+            </div>
+
+            <div class="preview-viewer-body" id="preview-container">
+                <!-- محتوى المعاينة (صورة أو PDF) يتم وضعه ديناميكياً -->
+            </div>
+
+            <div class="preview-meta-bar">
+                <div class="preview-meta-info">
+                    <h4 id="preview-meta-title">عنوان الكتاب</h4>
+                    <span id="preview-meta-details">تفاصيل المرفق</span>
+                </div>
+                <div class="preview-actions">
+                    <a href="#" id="preview-download-btn" class="btn-download-att" download>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>تنزيل المرفق</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: تسجيل دخول مدير المعهد للوصول للبريد -->
+    <div id="director-login-modal" class="mail-modal-overlay">
+        <div class="mail-modal-content director-modal-content">
+            <div class="modal-header-banner director-header-banner">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>تسجيل دخول مدير المعهد</span>
+                </h2>
+                <p>الوصول إلى سجلات البريد والأرشفة الرسمية مقتصر على مدير المعهد المعتمد</p>
+                <button type="button" class="modal-close-btn" id="close-director-modal">&times;</button>
+            </div>
+
+            <form id="director-login-form" class="director-login-form">
+                <div class="target-institute-banner" id="director-target-banner">
+                    <div class="target-inst-icon" id="target-inst-icon">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="target-inst-label">القسم المطلوب الدخول إليه:</div>
+                        <div class="target-inst-name" id="director-target-name">معهد الفنون الجميلة الصباحي للبنات</div>
+                    </div>
+                </div>
+
+                <div id="director-login-error" class="login-error-alert" style="display: none;"></div>
+
+                <div class="director-field-wrap">
+                    <label class="director-field-label" for="director-username">
+                        <span class="label-icon-box">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span>اسم مستخدم المدير</span>
+                    </label>
+                    <div class="director-input-inner">
+                        <span class="input-leading-icon">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="7" r="4"></circle>
+                                <path d="M6 21v-2a6 6 0 0 1 12 0v2"></path>
+                            </svg>
+                        </span>
+                        <input type="text" id="director-username" class="director-input-control" placeholder="أدخل اسم مستخدم المدير" required autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="director-field-wrap">
+                    <label class="director-field-label" for="director-password">
+                        <span class="label-icon-box">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        <span>كلمة المرور</span>
+                    </label>
+                    <div class="director-input-inner">
+                        <span class="input-leading-icon">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        <input type="password" id="director-password" class="director-input-control" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+                        <button type="button" class="btn-toggle-pwd" id="toggle-director-password" title="إظهار / إخفاء كلمة المرور">
+                            <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="director-modal-actions">
+                    <button type="submit" class="btn-director-submit" id="btn-submit-director-login">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        <span>تأكيد الدخول لبريد المعهد</span>
+                    </button>
+                    <button type="button" class="btn-director-cancel" id="cancel-director-modal">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <footer>
+        <div class="footer-content">
+            <p>تصميم وبرمجة م.م صفاء هادي عبد العالي مدير قسم الاعداد والتدريب - تربية المثنى -جميع الحقوق محفوظة 2026 &copy;</p>
+        </div>
+    </footer>
+
+    <script src="activity-tracker.js"></script>
+    <script src="admin-mail.js"></script>
+</body>
+</html>

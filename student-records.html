@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>قيود الطلبة | سجل القيد العام - معهد الفنون الجميلة</title>
+    
+    <!-- مكتبة الخطوط وتنسيقات السجل -->
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="student-records.css?v=1.0">
+
+    <!-- مكتبات التصدير للطباعة و PDF والصورة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <!-- 1. شريط التحكم والأدوات العلوي (خاص بالشاشة ويُخفى عند الطباعة) -->
+    <header class="records-toolbar no-print">
+        <div class="toolbar-brand">
+            <img src="student-logo.png" alt="شعار المعهد" onerror="this.src='doc_logo.jpg'">
+            <div class="toolbar-title">
+                <h1>سجل قيود الطلبة (A3)</h1>
+                <span>الاستمارة الرسمية المعتمدة - وزارة التربية</span>
+            </div>
+        </div>
+
+        <!-- القائمة المنسدلة لاختيار قيد طالب من الأقسام الخمسة وفروعها ومراحلها -->
+        <div class="student-select-wrap">
+            <label for="student-quick-select" style="font-size: 9.5pt; color: #cbd5e1;">قيد الطالب:</label>
+            <select id="student-quick-select" onchange="loadSelectedStudentRecord(this.value)">
+                <option value="">-- اختر قيد طالب لعرض السجل المخصص --</option>
+            </select>
+        </div>
+
+        <!-- البحث والاستيراد السريع -->
+        <div class="search-bar-wrap">
+            <input type="text" id="toolbar-search-input" placeholder="رقم التسجيل أو اسم الطالب..." onkeydown="if(event.key==='Enter') searchAndLoadStudent()">
+            <button onclick="searchAndLoadStudent()">بحث واستيراد</button>
+        </div>
+
+        <!-- أزرار الإجراءات -->
+        <div class="toolbar-actions">
+            <!-- التحكم في التكبير والتصغير على الشاشة -->
+            <div class="zoom-controls" title="مستوى تكبير العرض على الشاشة">
+                <span>معاينة:</span>
+                <button class="zoom-btn" onclick="changeZoom(-0.1)" title="تصغير">-</button>
+                <span id="zoom-level-text" style="min-width: 42px; text-align: center;">85%</span>
+                <button class="zoom-btn" onclick="changeZoom(0.1)" title="تكبير">+</button>
+                <button class="zoom-btn" onclick="fitZoom()" title="ملاءمة الشاشة" style="width: auto; padding: 0 6px; font-size: 9pt;">ملاءمة</button>
+            </div>
+
+            <button class="toolbar-btn btn-print" onclick="printStudentRecord()" title="طباعة الاستمارة الرسمية بحجم A3">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span>طباعة (A3)</span>
+            </button>
+
+            <button class="toolbar-btn btn-pdf" onclick="exportToPdf()" title="تصدير كملف PDF عالي الجودة">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>تصدير PDF</span>
+            </button>
+
+            <button class="toolbar-btn btn-image" onclick="exportToImage()" title="حفظ كصورة PNG عالية الدقة">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>حفظ كصورة</span>
+            </button>
+
+            <button class="toolbar-btn" style="background: #0d9488; color: white;" onclick="syncCurrentRecordWithMasterSheet(false)" title="جلب وإظهار الدرجات النهائية للمواد الدراسية من الماستر شيت واستمارة الإدارة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg><span>مزامنة الماستر شيت</span></button>
+            <button class="toolbar-btn" style="background: #7c3aed; color: white;" onclick="openEditRecordModal()" title="تعديل معلومات الطالب وإضافة أو تغيير الصورة">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span>تعديل المعلومات والصورة</span>
+            </button>
+            <button class="toolbar-btn btn-save" onclick="saveRecordLocally()" title="حفظ القيد الحالي ومزامنته مع الماستر شيت">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>حفظ القيد</span>
+            </button>
+
+            <a href="student-entry.html" class="toolbar-btn" style="text-decoration: none; background: #0284c7; color: white;" title="فتح صفحة إدخال وتوليد قيد طالب جديد">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                <span>إدخال قيد طالب</span>
+            </a>
+
+            <button class="toolbar-btn btn-new" onclick="createNewRecord()" title="تفريغ الاستمارة لقيد جديد">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>قيد جديد</span>
+            </button>
+
+            <a href="index.html" class="toolbar-btn btn-home" title="الرجوع للصفحة الرئيسية">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>الرئيسية</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. حاوية الورقة A3 (العرض على الشاشة والطباعة) -->
+    <main class="a3-viewport-container">
+        
+        <!-- صفحة A3 الرسمية المطابقة للنموذج المرفق بالصورة -->
+        <article class="a3-sheet" id="a3-record-sheet">
+
+            <!-- القسم العلوي: الترويسة، صورة الطالب، وجدول المعلومات الشخصية -->
+            <header class="top-section-container">
+
+                <!-- اليمين والوسط: الترويسة وجدول البيانات الشخصية -->
+                <div class="top-data-wrap">
+                    
+                    <!-- الترويسة الإدارية الرسمية -->
+                    <div class="admin-header-row">
+                        <div class="ministry-title">
+                            <div class="bold-title">وزارة التربيـــــــــــــــــة</div>
+                            <div class="sub-title">المديرية العامة لإعداد المعلمين</div>
+                        </div>
+
+                        <div class="institute-reg-center">
+                            <div class="reg-box-item">
+                                <span>إدارة المعهد:</span>
+                                <input type="text" id="inp-institute-name" value="" placeholder="معهد الفنون الجميلة" class="cell-input" style="width: 175px; font-weight: bold; border-bottom: 1px dotted #000;">
+                            </div>
+                            <div class="reg-box-item">
+                                <span>القسم:</span>
+                                <input type="text" id="inp-student-dept" placeholder="القسم" class="cell-input" style="width: 155px; font-weight: bold; border-bottom: 1px dotted #000;" onchange="onDeptOrBranchChanged()">
+                            </div>
+                            <div class="reg-box-item">
+                                <span>الفرع:</span>
+                                <input type="text" id="inp-student-branch" placeholder="الفرع" class="cell-input" style="width: 135px; font-weight: bold; border-bottom: 1px dotted #000;" onchange="onDeptOrBranchChanged()">
+                            </div>
+                            <div class="reg-box-item">
+                                <span>رقم التسجيل:</span>
+                                <input type="text" id="inp-student-reg-num" placeholder="---" class="cell-input" style="width: 105px; font-weight: bold; border-bottom: 1px dotted #000;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- جدول بيانات الطالب (17 حقلاً مطابقاً للصورة تماماً) -->
+                    <table class="sheet-table student-info-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width: 12%;">اسم الطالب<br>الرباعي</th>
+                                <th colspan="4" style="width: 15%;">اسم ولي الأمر<br>وعنوانه</th>
+                                <th rowspan="2" style="width: 7.5%;">عنوان سكن<br>الطالب</th>
+                                <th rowspan="2" style="width: 6%;">مسقط رأس<br>البلدة</th>
+                                <th rowspan="2" style="width: 5.5%;">تاريخ<br>الولادة</th>
+                                <th rowspan="2" class="vertical-th" style="width: 2.2%;">الجنس</th>
+                                <th rowspan="2" class="vertical-th" style="width: 2.2%;">القومية</th>
+                                <th rowspan="2" class="vertical-th" style="width: 2.2%;">الديانة</th>
+                                <th style="width: 8.5%;">هوية<br>الأحوال</th>
+                                <th rowspan="2" style="width: 5.5%;">محل<br>الإصدار</th>
+                                <th style="width: 7.5%;">شهادة<br>الجنسية</th>
+                                <th rowspan="2" style="width: 7.5%;">المدرسة التي<br>انتقل منها</th>
+                                <th rowspan="2" style="width: 4.8%;">المحافظة</th>
+                                <th rowspan="2" style="width: 5.5%;">اسم دائرة<br>التجنيد</th>
+                                <th rowspan="2" style="width: 7%;">عدد وتاريخ<br>وثيقة القبول</th>
+                                <th rowspan="2" style="width: 5.5%;">تاريخ ابتداء<br>دوامه</th>
+                                <th rowspan="2" style="width: 5.5%;">الصف الذي<br>قبل فيه</th>
+                            </tr>
+                            <tr class="sub-header-row">
+                                <!-- تفريعات عنوان ولي الأمر -->
+                                <th style="width: 4%;">الحي</th>
+                                <th style="width: 4%;">المحلة</th>
+                                <th style="width: 4%;">الزقاق</th>
+                                <th style="width: 4%;">الدار</th>
+                                <!-- تفريعات هوية الأحوال -->
+                                <th style="padding: 0; font-size: 8pt; text-align: right; padding-right: 4px;">
+                                    الرقم:
+                                </th>
+                                <!-- تفريعات شهادة الجنسية -->
+                                <th style="padding: 0; font-size: 8pt; text-align: right; padding-right: 4px;">
+                                    الرقم:
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- صف البيانات 1 -->
+                            <tr>
+                                <td rowspan="3"><textarea id="inp-student-name" class="cell-input cell-textarea info-cell-textarea" style="font-weight: bold; font-size: 11pt;"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-guardian-hai" class="cell-input cell-textarea info-cell-textarea" style="font-size: 8.5pt;"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-guardian-mahalla" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-guardian-zuqaq" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-guardian-dar" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-student-address" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-student-birthplace" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><input type="text" id="inp-student-birthdate" class="cell-input" style="font-size: 8.5pt; font-weight: bold; text-align: center;"></td>
+                                <td rowspan="3"><input type="text" id="inp-student-gender" class="cell-input vertical-info-cell"></td>
+                                <td rowspan="3"><input type="text" id="inp-student-nationality" class="cell-input vertical-info-cell"></td>
+                                <td rowspan="3"><input type="text" id="inp-student-religion" class="cell-input vertical-info-cell"></td>
+                                <td style="padding: 1px 2px; vertical-align: middle;">
+                                    <div class="sub-cell-row">
+                                        <span>التاريخ:</span>
+                                        <input type="text" id="inp-id-date" class="cell-input sub-row-input">
+                                    </div>
+                                </td>
+                                <td rowspan="3"><textarea id="inp-id-issuer" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td style="padding: 1px 2px; vertical-align: middle;">
+                                    <div class="sub-cell-row">
+                                        <span>التاريخ:</span>
+                                        <input type="text" id="inp-cit-date" class="cell-input sub-row-input">
+                                    </div>
+                                </td>
+                                <td rowspan="3"><textarea id="inp-transferred-from" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-governorate" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-recruitment-dept" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><textarea id="inp-accept-doc" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                                <td rowspan="3"><input type="text" id="inp-start-date" class="cell-input" style="font-size: 8.5pt; font-weight: bold; text-align: center;"></td>
+                                <td rowspan="3"><textarea id="inp-accepted-grade" class="cell-input cell-textarea info-cell-textarea"></textarea></td>
+                            </tr>
+                            <!-- صف هوية الأحوال الإضافي (السجل) -->
+                            <tr>
+                                <td style="padding: 1px 2px; vertical-align: middle;">
+                                    <div class="sub-cell-row">
+                                        <span>السجل:</span>
+                                        <input type="text" id="inp-id-record" class="cell-input sub-row-input">
+                                    </div>
+                                </td>
+                                <td rowspan="2" style="background: #fafafa;"></td>
+                            </tr>
+                            <!-- صف هوية الأحوال الإضافي (الصحيفة) -->
+                            <tr>
+                                <td style="padding: 1px 2px; vertical-align: middle;">
+                                    <div class="sub-cell-row">
+                                        <span>الصحيفة:</span>
+                                        <input type="text" id="inp-id-page" class="cell-input sub-row-input">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- إطار صورة الطالب (الجهة اليسرى) -->
+                <div class="student-photo-box" id="student-photo-box" title="انقر لرفع صورة الطالب">
+                    <img id="student-photo-img" src="" alt="صورة الطالب">
+                    <div id="photo-placeholder-text">
+                        <div class="photo-placeholder">تصوير الطالب</div>
+                        <div class="photo-subtext no-print">(انقر لرفع الصورة)</div>
+                    </div>
+                    <input type="file" id="photo-file-input" accept="image/*" style="display: none;">
+                </div>
+
+            </header>
+
+            <!-- القسم الأوسط: جدول الدرجات والسنوات وصندوق الملاحظات -->
+            <section class="grades-section-wrap">
+
+                <!-- جدول الدرجات الرئيسي -->
+                <table class="sheet-table main-grades-table">
+                    <thead>
+                        <!-- الصف 1: الصفوف للمراحل من 1 إلى 12 -->
+                        <tr>
+                            <th rowspan="4" class="subjects-col-header">الموضوعات<br><span style="font-size: 8pt; font-weight: normal; color: #444;">(المرحلة 1 و 2)</span></th>
+
+                            <!-- 6 أعمدة للمرحلة/السنة الأولى والثانية -->
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-1" class="cell-input header-input" value="الأول"></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-2" class="cell-input header-input" value="الثاني"></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-3" class="cell-input header-input" value=""></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-4" class="cell-input header-input" value=""></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-5" class="cell-input header-input" value=""></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-6" class="cell-input header-input" value=""></th>
+
+                            <!-- عمود الموضوعات الثاني (المراحل الثالثة والرابعة والخامسة) -->
+                            <th rowspan="4" class="subjects-col-header" id="header-subjects-col2">الموضوعات<br><span style="font-size: 8pt; font-weight: normal; color: #444;">(المراحل 3 و 4 و 5)</span></th>
+
+                            <!-- 6 أعمدة للمراحل التخصصية 3 و 4 و 5 -->
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-7" class="cell-input header-input" value="الثالث"></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-8" class="cell-input header-input" value="الرابع"></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-9" class="cell-input header-input" value="الخامس"></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-10" class="cell-input header-input" value=""></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-11" class="cell-input header-input" value=""></th>
+                            <th colspan="2" class="stage-th">الصف <input type="text" id="inp-stage-col-12" class="cell-input header-input" value=""></th>
+                        </tr>
+
+                        <!-- الصف 2: السنة -->
+                        <tr>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-1" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-2" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-3" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-4" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-5" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-6" class="cell-input header-input year-input" value="" ></th>
+
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-7" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-8" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-9" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-10" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-11" class="cell-input header-input year-input" value="" ></th>
+                            <th colspan="2" class="year-th">السنة <input type="text" id="inp-year-col-12" class="cell-input header-input year-input" value="" ></th>
+                        </tr>
+
+                        <!-- الصف 3: الدرجة -->
+                        <tr>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                            <th colspan="2" class="degree-th">الدرجة</th>
+                        </tr>
+
+                        <!-- الصف 4: رقماً | كتابة -->
+                        <tr>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                            <th class="sub-degree-th">رقماً</th>
+                            <th class="sub-degree-th">كتابة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grades-tbody">
+                        <!-- يتم إنشاؤها ديناميكياً بواسطة student-records.js لكافة المواد -->
+                    </tbody>
+                    <tfoot>
+                        <!-- صف المجموع -->
+                        <tr class="total-row">
+                            <td class="summary-row-title">المجموع</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-1">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-2">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-3">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-4">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-5">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-6">0</td>
+
+                            <td class="summary-row-title">المجموع</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-7">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-8">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-9">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-10">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-11">0</td>
+                            <td colspan="2" class="total-cell-val" id="total-col-12">0</td>
+                        </tr>
+
+                        <!-- صف النتيجة -->
+                        <tr>
+                            <td class="summary-row-title">النتيجة</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-1"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-2"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-3"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-4"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-5"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-6"></td>
+
+                            <td class="summary-row-title">النتيجة</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-7"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-8"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-9"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-10"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-11"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-result-col-12"></td>
+                        </tr>
+
+                        <!-- صف السلوك -->
+                        <tr>
+                            <td class="summary-row-title">السلوك</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-1"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-2"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-3"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-4"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-5"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-6"></td>
+
+                            <td class="summary-row-title">السلوك</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-7"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-8"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-9"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-10"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-11"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-behavior-col-12"></td>
+                        </tr>
+
+                        <!-- صف المواظبة -->
+                        <tr>
+                            <td class="summary-row-title">المواظبة</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-1"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-2"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-3"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-4"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-5"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-6"></td>
+
+                            <td class="summary-row-title">المواظبة</td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-7"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-8"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-9"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-10"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-11"></td>
+                            <td colspan="2"><input type="text" class="cell-input" id="inp-attendance-col-12"></td>
+                        </tr>
+
+                        <!-- صف توقيع المعاون -->
+                        <tr>
+                            <td class="summary-row-title">توقيع المعاون</td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+
+                            <td class="summary-row-title">توقيع المعاون</td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                        </tr>
+
+                        <!-- صف توقيع المدير -->
+                        <tr>
+                            <td class="summary-row-title">توقيع المدير</td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+
+                            <td class="summary-row-title">توقيع المدير</td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                            <td colspan="2"><input type="text" class="cell-input"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <!-- صندوق الملاحظات الرسمي على اليسار المطابق للصورة -->
+                <aside class="notes-sidebar-box">
+                    <h4>الملاحظات</h4>
+                    <ul class="notes-list">
+                        <li>
+                            <span class="num">1 -</span>
+                            <div>يجب ذكر رقم تسجيل الطالب في كافة المراسلات الرسمية والشهادات الصادرة.</div>
+                        </li>
+                        <li>
+                            <span class="num">2 -</span>
+                            <div>إذا عاد الطالب إلى المعهد بعد انقطاع يثبت تاريخ عودته وعدد وتاريخ الوثيقة ورقم تسجيله الأصلي.</div>
+                        </li>
+                        <li>
+                            <span class="num">3 -</span>
+                            <div>تدرج الدرجات النهائية للطالب من واقع الدفاتر الامتحانية ومحاضر اللجان المعتمدة.</div>
+                        </li>
+                    </ul>
+                </aside>
+
+            </section>
+
+            <!-- القسم السفلي: جدول "الوثائق التي زود بها" -->
+            <footer class="bottom-section-container">
+                <table class="sheet-table documents-table">
+                    <tbody id="documents-tbody">
+                        <!-- يتم إنشاؤه بواسطة student-records.js (6 صفوف مع 12 عموداً) -->
+                    </tbody>
+                </table>
+            </footer>
+
+        </article>
+
+    </main>
+
+    <!-- ملف التفاعل والمنطق البرمجي -->
+    <!-- نافذة تعديل معلومات الطالب والصورة -->
+    <div id="edit-record-modal" class="no-print" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 9999; align-items: center; justify-content: center; padding: 16px; direction: rtl;">
+        <div style="background: #ffffff; color: #0f172a; width: 100%; max-width: 820px; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); display: flex; flex-direction: column; overflow: hidden; font-family: inherit;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #1e293b; color: #f8fafc;">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">تعديل معلومات الطالب والصورة</h3>
+                <button type="button" onclick="closeEditRecordModal()" style="background: transparent; border: none; color: #cbd5e1; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <div style="padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+                    <div style="width: 110px; height: 135px; border: 2px dashed #94a3b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; flex-shrink: 0;">
+                        <img id="modal-photo-preview" src="" alt="صورة الطالب" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                        <span id="modal-photo-empty" style="font-size: 12px; color: #64748b; text-align: center; padding: 6px;">لا توجد صورة</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="font-weight: 700; font-size: 14px;">صورة الطالب / الطالبة</div>
+                        <div style="font-size: 12px; color: #475569;">اختر صورة واضحة وسيتم ضغطها وحفظها تلقائياً مع القيد.</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" onclick="document.getElementById('modal-photo-input').click()" style="background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 600;">اختيار / تغيير الصورة</button>
+                            <button type="button" onclick="clearModalPhoto()" style="background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-weight: 600;">حذف الصورة</button>
+                            <input type="file" id="modal-photo-input" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">اسم الطالب الرباعي</label>
+                        <input type="text" id="modal-inp-student-name" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">رقم التسجيل</label>
+                        <input type="text" id="modal-inp-student-reg-num" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">القسم</label>
+                        <input type="text" id="modal-inp-student-dept" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الفرع</label>
+                        <input type="text" id="modal-inp-student-branch" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">اسم المعهد</label>
+                        <input type="text" id="modal-inp-institute-name" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">تاريخ الولادة</label>
+                        <input type="text" id="modal-inp-student-birthdate" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">مسقط رأس البلدة</label>
+                        <input type="text" id="modal-inp-student-birthplace" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الجنس</label>
+                        <input type="text" id="modal-inp-student-gender" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">القومية</label>
+                        <input type="text" id="modal-inp-student-nationality" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الديانة</label>
+                        <input type="text" id="modal-inp-student-religion" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">عنوان سكن الطالب</label>
+                        <input type="text" id="modal-inp-student-address" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الحي (ولي الأمر)</label>
+                        <input type="text" id="modal-inp-guardian-hai" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">المحلة</label>
+                        <input type="text" id="modal-inp-guardian-mahalla" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الزقاق</label>
+                        <input type="text" id="modal-inp-guardian-zuqaq" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الدار</label>
+                        <input type="text" id="modal-inp-guardian-dar" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">هوية الأحوال - التاريخ</label>
+                        <input type="text" id="modal-inp-id-date" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">هوية الأحوال - السجل</label>
+                        <input type="text" id="modal-inp-id-record" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">هوية الأحوال - الصحيفة</label>
+                        <input type="text" id="modal-inp-id-page" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">محل الإصدار</label>
+                        <input type="text" id="modal-inp-id-issuer" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">شهادة الجنسية - التاريخ</label>
+                        <input type="text" id="modal-inp-cit-date" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">المدرسة التي انتقل منها</label>
+                        <input type="text" id="modal-inp-transferred-from" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">المحافظة</label>
+                        <input type="text" id="modal-inp-governorate" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">اسم دائرة التجنيد</label>
+                        <input type="text" id="modal-inp-recruitment-dept" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">عدد وتاريخ وثيقة القبول</label>
+                        <input type="text" id="modal-inp-accept-doc" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">تاريخ ابتداء دوامه</label>
+                        <input type="text" id="modal-inp-start-date" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;">الصف الذي قبل فيه</label>
+                        <input type="text" id="modal-inp-accepted-grade" style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; background: #f1f5f9; border-top: 1px solid #e2e8f0;">
+                <button type="button" onclick="closeEditRecordModal()" style="background: #64748b; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-size: 13px; cursor: pointer; font-weight: 600;">إلغاء</button>
+                <button type="button" onclick="saveEditRecordModal()" style="background: #16a34a; color: #fff; border: none; border-radius: 6px; padding: 8px 22px; font-size: 13px; cursor: pointer; font-weight: 700;">حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="student-records.js?v=1.2"></script>
+</body>
+</html>

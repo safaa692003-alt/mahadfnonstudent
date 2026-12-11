@@ -1,0 +1,24 @@
+@font-face {
+    font-family: 'ALAWI-3-8';
+    src: local('ALAWI-3-8'),
+         url('fonts/ALAWI-3-8.TTF') format('truetype'),
+         url('ALAWI-3-8.TTF') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ALAWI-3-8';
+    src: local('ALAWI-3-8'),
+         url('fonts/ALAWI-3-8.TTF') format('truetype'),
+         url('ALAWI-3-8.TTF') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+*, *::before, *::after,
+body, button, input, select, textarea, table, th, td, h1, h2, h3, h4, h5, h6, p, span, a, label, div, option, optgroup, form {
+    font-family: 'ALAWI-3-8', Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+}

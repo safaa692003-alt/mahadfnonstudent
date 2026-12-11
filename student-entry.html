@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>إدخال بيانات الطلبة | إنشاء قيد دراسي - معهد الفنون الجميلة</title>
+    
+    <!-- الخطوط والتنسيقات -->
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="student-entry.css?v=1.0">
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <!-- 1. شريط الترويسة والتنقل العلوي -->
+    <header class="entry-top-nav">
+        <div class="brand-section">
+            <img src="student-logo.png" alt="شعار المعهد" onerror="this.src='doc_logo.jpg'">
+            <div class="brand-text">
+                <h1>استمارة إدخال بيانات الطلبة والطالبات</h1>
+                <span>إنشاء وتوليد سجل القيد العام (A3) - معهد الفنون الجميلة</span>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <a href="student-records.html" class="nav-link-btn btn-records" target="_blank" title="الانتقال إلى سجل القيود العام">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>سجل قيود الطلبة (A3)</span>
+            </a>
+
+            <a href="index.html" class="nav-link-btn" title="الرجوع للصفحة الرئيسية">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>الرئيسية</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. الحاوية الرئيسية للاستمارة -->
+    <main class="entry-container">
+
+        <!-- محول نوع المعهد (بنين / بنات) -->
+        <div class="institute-type-switcher">
+            <button type="button" id="btn-type-boys" class="switch-btn active boys">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>معهد الفنون الجميلة للبنين</span>
+            </button>
+            <button type="button" id="btn-type-girls" class="switch-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 21a6 6 0 0 0 6-6V9a6 6 0 0 0-12 0v6a6 6 0 0 0 6 6z"></path>
+                    <path d="M12 3v6"></path>
+                </svg>
+                <span>معهد الفنون الجميلة للبنات</span>
+            </button>
+        </div>
+
+        <!-- شريط المعلومات التوضيحي -->
+        <div class="banner-badge" id="institute-banner">
+            <div class="banner-info">
+                <h2 id="banner-institute-name">معهد الفنون الجميلة للبنين - استمارة قيد طالب</h2>
+                <p>قم بتعبئة بيانات الطالب بدقة وفق المستمسكات الرسمية ليتم توليد قيده وإدراجه في السجل العام مباشرة.</p>
+            </div>
+            <div class="reg-counter-badge" id="records-total-badge">
+                جارِ التحميل...
+            </div>
+        </div>
+
+        <!-- شبكة الحقول المنظمة في كروت -->
+        <form id="student-entry-form" onsubmit="event.preventDefault(); saveStudentRecord();">
+            <div class="form-grid">
+
+                <!-- كارت 1: المعلومات الأكاديمية والقبول بالمعهد -->
+                <div class="form-card card-span-8">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                        <h3>1. البيانات الأكاديمية والقبول بالمعهد</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-dept">القسم التخصصي <span class="required">*</span></label>
+                                <select id="entry-dept" class="input-control" onchange="onDeptChanged()"></select>
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-branch">الفرع الدراسي <span class="required">*</span></label>
+                                <select id="entry-branch" class="input-control"></select>
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-reg-num">رقم التسجيل المعتمد <span class="required">*</span></label>
+                                <input type="text" id="entry-reg-num" class="input-control" placeholder="مثال: 101/ب" style="font-weight: bold; text-align: center;">
+                            </div>
+                        </div>
+
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-accepted-grade">الصف الذي قُبل فيه</label>
+                                <select id="entry-accepted-grade" class="input-control">
+                                    <option value="الصف الأول" selected>الصف الأول</option>
+                                    <option value="الصف الثاني">الصف الثاني</option>
+                                    <option value="الصف الثالث">الصف الثالث</option>
+                                    <option value="الصف الرابع">الصف الرابع</option>
+                                    <option value="الصف الخامس">الصف الخامس</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-current-stage">المرحلة الدراسية الحالية</label>
+                                <select id="entry-current-stage" class="input-control">
+                                    <option value="الصف الأول" selected>الصف الأول</option>
+                                    <option value="الصف الثاني">الصف الثاني</option>
+                                    <option value="الصف الثالث">الصف الثالث</option>
+                                    <option value="الصف الرابع">الصف الرابع</option>
+                                    <option value="الصف الخامس (خريج)">الصف الخامس (خريج)</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-start-date">تاريخ ابتداء دوامه</label>
+                                <input type="text" id="entry-start-date" class="input-control" placeholder="2024/09/22" value="" style="text-align: center;">
+                            </div>
+                        </div>
+
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-accept-doc">عدد وتاريخ وثيقة القبول</label>
+                                <input type="text" id="entry-accept-doc" class="input-control" placeholder="مثال: 1422 في 2024/09/01">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-transferred-from">المدرسة التي انتقل منها</label>
+                                <input type="text" id="entry-transferred-from" class="input-control" placeholder="مثال: متوسطة الغري للبنين">
+                            </div>
+                            <div class="field-group" id="group-recruitment-dept">
+                                <label for="entry-recruitment-dept">دائرة التجنيد (للبنين)</label>
+                                <input type="text" id="entry-recruitment-dept" class="input-control" placeholder="دائرة تجنيد المثنى" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كارت 2: الصورة الشخصية للطالب -->
+                <div class="form-card card-span-4">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <h3>صورة الطالب / الطالبة</h3>
+                    </div>
+                    <div class="form-card-body" style="display: flex; flex-direction: column; justify-content: center;">
+                        <input type="file" id="entry-photo-input" accept="image/*" style="display: none;">
+                        <div class="photo-uploader-box" id="photo-dropzone">
+                            <button type="button" class="photo-clear-btn" id="photo-clear-btn">إزالة الصورة</button>
+                            <div class="photo-preview-wrap">
+                                <img id="photo-preview-img" src="" alt="معاينة الصورة">
+                                <div class="photo-empty-icon" id="photo-empty-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span style="font-weight: bold; font-size: 9.5pt; color: #1e293b;">انقر لتحميل الصورة</span>
+                            <span class="photo-hint-text">حجم قياسي 4×6 سم (JPG, PNG)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كارت 3: المعلومات الشخصية للطالب / الطالبة -->
+                <div class="form-card card-span-12">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <h3>2. المعلومات الشخصية للطالب / الطالبة</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fields-row">
+                            <div class="field-group" style="flex: 2;">
+                                <label for="entry-student-name">اسم الطالب / الطالبة الرباعي واللقب <span class="required">*</span></label>
+                                <input type="text" id="entry-student-name" class="input-control" placeholder="الاسم الرباعي كاملاً (مثال: حيدر علي حسين الموسوي)" style="font-weight: bold; font-size: 11pt;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-birthdate">تاريخ الولادة <span class="required">*</span></label>
+                                <input type="text" id="entry-birthdate" class="input-control" placeholder="2006/04/15" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-birthplace">مسقط رأس البلدة</label>
+                                <input type="text" id="entry-birthplace" class="input-control" placeholder="السماوة" value="">
+                            </div>
+                        </div>
+
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-gender">الجنس</label>
+                                <select id="entry-gender" class="input-control">
+                                    <option value="ذكر" selected>ذكر</option>
+                                    <option value="أنثى">أنثى</option>
+                                </select>
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-nationality">القومية</label>
+                                <input type="text" id="entry-nationality" class="input-control" placeholder="عربية" value="">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-religion">الديانة</label>
+                                <input type="text" id="entry-religion" class="input-control" placeholder="مسلم" value="">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-governorate">المحافظة</label>
+                                <input type="text" id="entry-governorate" class="input-control" placeholder="المثنى" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كارت 4: معلومات سكن الطالب وولي الأمر -->
+                <div class="form-card card-span-6">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <h3>3. عنوان السكن ومعلومات ولي الأمر</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fields-row">
+                            <div class="field-group full-width">
+                                <label for="entry-address">عنوان سكن الطالب التفصيلي</label>
+                                <input type="text" id="entry-address" class="input-control" placeholder="المثنى - السماوة - حي المعلمين">
+                            </div>
+                        </div>
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-hai">الحي</label>
+                                <input type="text" id="entry-hai" class="input-control" placeholder="حي المعلمين" value="">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-mahalla">المحلة</label>
+                                <input type="text" id="entry-mahalla" class="input-control" placeholder="204" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-zuqaq">الزقاق</label>
+                                <input type="text" id="entry-zuqaq" class="input-control" placeholder="12" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-dar">الدار</label>
+                                <input type="text" id="entry-dar" class="input-control" placeholder="5" value="" style="text-align: center;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كارت 5: المستمسكات الرسمية (هوية الأحوال والجنسية) -->
+                <div class="form-card card-span-6">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <line x1="6" y1="8" x2="10" y2="8"></line>
+                            <line x1="6" y1="12" x2="18" y2="12"></line>
+                            <line x1="6" y1="16" x2="14" y2="16"></line>
+                        </svg>
+                        <h3>4. المستمسكات الرسمية (الأحوال والجنسية)</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-id-date">تاريخ هوية الأحوال / الموحدة</label>
+                                <input type="text" id="entry-id-date" class="input-control" placeholder="2021/05/10" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-id-issuer">محل الإصدار</label>
+                                <input type="text" id="entry-id-issuer" class="input-control" placeholder="أحوال السماوة" value="">
+                            </div>
+                        </div>
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-id-record">السجل</label>
+                                <input type="text" id="entry-id-record" class="input-control" placeholder="45" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-id-page">الصحيفة</label>
+                                <input type="text" id="entry-id-page" class="input-control" placeholder="112" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-cit-date">تاريخ شهادة الجنسية</label>
+                                <input type="text" id="entry-cit-date" class="input-control" placeholder="2021/05/15" value="" style="text-align: center;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كارت 6: السنوات الدراسية للمراحل (تلقائي) -->
+                <div class="form-card card-span-12">
+                    <div class="form-card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <h3>5. السنوات الدراسية للمراحل في السجل العام</h3>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="fields-row">
+                            <div class="field-group">
+                                <label for="entry-year-1">سنة الصف الأول</label>
+                                <input type="text" id="entry-year-1" class="input-control" placeholder="2021-2022" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-year-2">سنة الصف الثاني</label>
+                                <input type="text" id="entry-year-2" class="input-control" placeholder="2022-2023" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-year-3">سنة الصف الثالث</label>
+                                <input type="text" id="entry-year-3" class="input-control" placeholder="2023-2024" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-year-4">سنة الصف الرابع</label>
+                                <input type="text" id="entry-year-4" class="input-control" placeholder="2024-2025" value="" style="text-align: center;">
+                            </div>
+                            <div class="field-group">
+                                <label for="entry-year-5">سنة الصف الخامس</label>
+                                <input type="text" id="entry-year-5" class="input-control" placeholder="2025-2026" value="" style="text-align: center;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- شريط أزرار التنفيذ والحفظ السريع -->
+            <div class="actions-card">
+                <div class="actions-right">
+                    <button type="button" class="btn-action btn-save-record" onclick="saveStudentRecord(false)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        <span>إنشاء وحفظ القيد الدراسي</span>
+                    </button>
+
+                    <button type="button" class="btn-action btn-open-a3" onclick="saveAndOpenInA3()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        <span>حفظ وفتح القيد مباشرة في سجل الدرجات (A3)</span>
+                    </button>
+                </div>
+
+                <div class="actions-left">
+                    <button type="button" class="btn-action btn-reset" onclick="resetForm()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        <span>تفريغ الحقول لطالب جديد</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- جدول القيود المسجلة حديثاً في النظام -->
+        <section class="recent-records-section">
+            <div class="records-section-header">
+                <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                    <span>سجل القيود المدخلة في النظام</span>
+                </h3>
+                <span style="font-size: 8.5pt; color: #64748b;">يمكنك النقر على "فتح في A3" لعرض استمارة الدرجات الرسمية وطباعتها</span>
+            </div>
+            <div class="records-table-wrap">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>رقم التسجيل</th>
+                            <th>اسم الطالب / الطالبة</th>
+                            <th>المعهد</th>
+                            <th>القسم</th>
+                            <th>الفرع</th>
+                            <th>تاريخ الإضافة</th>
+                            <th style="text-align: left; padding-left: 20px;">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-records-tbody">
+                        <!-- تُملأ ديناميكياً بواسطة student-entry.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- سكربت العمليات -->
+    <script src="student-entry.js?v=1.2"></script>
+</body>
+</html>

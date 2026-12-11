@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>حسابات مدرسي معهد البنين (يوزر نيم وباسوورد) | معهد الفنون الجميلة</title>
+    <link rel="stylesheet" href="fonts.css?v=1.0">
+    <link rel="stylesheet" href="style.css?v=1.0">
+    <link rel="stylesheet" href="institute.css?v=1.0">
+    <script src="activity-tracker.js"></script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-family: 'ALAWI-3-8', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0369a1);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 4px solid #f59e0b;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .page-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.05rem;
+        }
+        .nav-actions-bar {
+            background: #ffffff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .nav-actions-bar .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-nav-link {
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-nav-primary {
+            background: #0284c7;
+            color: white;
+        }
+        .btn-nav-primary:hover {
+            background: #0369a1;
+        }
+        .btn-nav-secondary {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-nav-secondary:hover {
+            background: #e2e8f0;
+        }
+        .accounts-container {
+            max-width: 1350px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-box {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .stat-icon {
+            font-size: 2.2rem;
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-info .stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .stat-info .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0;
+            color: #0f172a;
+        }
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #0284c7;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .toolbar-title h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toolbar-title p {
+            margin: 4px 0 0 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .toolbar-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .btn-generate-all {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+        }
+        .btn-generate-all:hover {
+            filter: brightness(1.1);
+        }
+        .btn-export-csv {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+        }
+        .btn-export-csv:hover {
+            background: #059669;
+        }
+        .btn-print-table {
+            background: #475569;
+            color: white;
+        }
+        .btn-print-table:hover {
+            background: #334155;
+        }
+        .search-row {
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            background: white;
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .accounts-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .accounts-table th {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 12px 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        .accounts-table td {
+            padding: 12px 10px;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+        .accounts-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+        .code-pill {
+            font-family: monospace;
+            font-size: 0.85rem;
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .cred-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .cred-val {
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 0.95rem;
+            direction: ltr;
+        }
+        .btn-mini {
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        .btn-mini:hover {
+            background: #e2e8f0;
+        }
+        .btn-whatsapp {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-whatsapp:hover {
+            background: #1eb954;
+        }
+        .badge-status {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        @media print {
+            .no-print, .nav-actions-bar, .toolbar-buttons, .search-row, .btn-mini, .btn-whatsapp {
+                display: none !important;
+            }
+            body {
+                background: white;
+            }
+            .accounts-container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            .main-card {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+            .pwd-display-span {
+                display: none;
+            }
+            .pwd-print-span {
+                display: inline !important;
+                font-family: monospace;
+                direction: ltr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <!-- الهيدر الرسمي -->
+    <header class="page-header">
+        <h1>
+            
+            صفحة حسابات مدرسي معهد البنين (اليوزر نيم والباسوورد)
+        </h1>
+        <p>معهد الفنون الجميلة الصباحي للبنين - توليد وإدارة بيانات الدخول الرسمية وتفعيلها فورياً</p>
+    </header>
+
+    <!-- شريط التنقل والإجراءات السريعة -->
+    <nav class="nav-actions-bar no-print">
+        <div class="nav-links">
+            <a href="boys-institute.html" class="btn-nav-link btn-nav-primary">
+                ← العودة لصفحة معهد البنين
+            </a>
+            <a href="dashboard.html" class="btn-nav-link btn-nav-secondary">
+                لوحة التحكم
+            </a>
+            <a href="index.html" class="btn-nav-link btn-nav-secondary">
+                الرئيسية
+            </a>
+        </div>
+        <div style="font-size: 0.9rem; color: #64748b; font-weight: bold;">
+            المستخدم الحالي: <span id="current-user-display" style="color: #0284c7;">المشرف</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="accounts-container">
+
+        <!-- الإحصائيات -->
+        <div class="stats-grid no-print">
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #eff6ff; color: #1e40af;"></div>
+                <div class="stat-info">
+                    <div class="stat-label">إجمالي مدرسي معهد البنين</div>
+                    <div class="stat-value" id="stat-total-boys">0</div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #f0fdf4; color: #15803d;"></div>
+                <div class="stat-info">
+                    <div class="stat-label">حسابات دخول مفعلة</div>
+                    <div class="stat-value" id="stat-active-boys">0</div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #fef3c7; color: #92400e;"></div>
+                <div class="stat-info">
+                    <div class="stat-label">المواد والتخصصات المسجلة</div>
+                    <div class="stat-value" id="stat-subjects-boys">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- بطاقة السجل الرئيسية -->
+        <div class="main-card">
+            <div class="toolbar">
+                <div class="toolbar-title">
+                    <h2>
+                        كشف بيانات الدخول لمدرسي معهد البنين
+                    </h2>
+                    <p>يمكنك توليد وتحديث حسابات جميع المدرسين بنقرة واحدة، وتصدير الكشف إلى ملف Excel (CSV) أو طباعته.</p>
+                </div>
+                <div class="toolbar-buttons no-print">
+                    <button type="button" class="btn-action btn-generate-all" id="btn-gen-all-boys">
+                        توليد وتحديث حسابات الجميع
+                    </button>
+                    <button type="button" class="btn-action btn-export-csv" id="btn-export-csv-boys">
+                        تصدير كشف الحسابات (CSV)
+                    </button>
+                    <button type="button" class="btn-action btn-print-table" onclick="window.print()">
+                        طباعة الكشف
+                    </button>
+                    <button type="button" class="btn-action" id="btn-refresh-boys" style="background: #e2e8f0; color: #334155;">
+                        تحديث
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط البحث -->
+            <div class="search-row no-print">
+                <input type="text" id="search-boys-inp" class="search-input" placeholder="ابحث بالاسم الرباعي، المادة، كود المادة، أو اسم المستخدم (اليوزر نيم)...">
+            </div>
+
+            <!-- جدول الحسابات -->
+            <div class="table-wrap">
+                <table class="accounts-table" id="boys-accounts-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم الرباعي</th>
+                            <th>الاختصاص العام / الدقيق</th>
+                            <th>القسم والمرحلة</th>
+                            <th>المادة الأساسية والكود</th>
+                            <th>اسم المستخدم (يوزر نيم)</th>
+                            <th>كلمة المرور (باسوورد)</th>
+                            <th>حالة الحساب</th>
+                            <th class="no-print">إجراءات ومشاركة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="boys-accounts-tbody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="boys-empty-state" style="display: none; text-align: center; padding: 40px; color: #64748b;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;"></div>
+                <p style="font-size: 1.15rem; margin: 0;">لا يوجد مدرسين مسجلين في معهد البنين حالياً أو مطابقين لمعايير البحث.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check current user and enforce admin/director permissions
+            const currentUserJson = localStorage.getItem('current_user');
+            if (!currentUserJson) {
+                alert('يجب تسجيل الدخول أولاً للوصول إلى هذه الصفحة.');
+                window.location.href = 'index.html';
+                return;
+            }
+            const u = JSON.parse(currentUserJson);
+            if (u.role === 'teacher') {
+                alert('عذراً، هذه الصفحة مخصصة لإدارة المعهد فقط. مصرح للمدرس بالدخول إلى استمارة الإدارة والجدول فقط.');
+                const instUrl = (u.institute === 'girls') ? 'girls-institute.html#admin-form' : 'boys-institute.html#admin-form';
+                window.location.href = instUrl;
+                return;
+            }
+            if (u.role !== 'admin' && u.institute !== 'both' && u.institute !== 'boys') {
+                alert('عذراً، صفحة حسابات معهد البنين مفصولة وتخضع للسرية التامة، ولا يمكن الوصول إليها إلا من قبل إدارة معهد البنين.');
+                window.location.href = 'girls-institute.html';
+                return;
+            }
+
+            const disp = document.getElementById('current-user-display');
+            if (disp) disp.textContent = u.name || u.username || 'المسؤول';
+
+            // Generator helpers
+            function generateTeacherUsername(arabicName, seq = 1) {
+                const prefix = 'tb_';
+                const nameMap = {
+                    'احمد': 'ahmed', 'أحمد': 'ahmed', 'محمد': 'mohammed', 'علي': 'ali',
+                    'حسين': 'hussein', 'حسن': 'hassan', 'كاظم': 'kadhem', 'جابر': 'jaber',
+                    'حيدر': 'haidar', 'رسول': 'rasoul', 'عبد': 'abed', 'عبدالله': 'abdullah',
+                    'زينب': 'zeinab', 'مهدي': 'mahdi', 'فاطمة': 'fatima', 'ناصر': 'nasser',
+                    'مريم': 'maryam', 'هدى': 'huda', 'زهراء': 'zahraa', 'سارة': 'sara',
+                    'نور': 'noor', 'سجاد': 'sajjad', 'كرار': 'karrar', 'عباس': 'abbas'
+                };
+
+                let cleanName = (arabicName || '').trim().replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه');
+                let parts = cleanName.split(/\s+/).filter(Boolean);
+                let nameSlug = '';
+
+                if (parts.length > 0 && nameMap[parts[0]]) {
+                    nameSlug = nameMap[parts[0]];
+                    if (parts.length > 1 && nameMap[parts[1]]) {
+                        nameSlug += '_' + nameMap[parts[1]];
+                    }
+                } else {
+                    nameSlug = 'teacher';
+                }
+
+                const users = JSON.parse(localStorage.getItem('users_db') || '[]');
+                let candidate = '';
+                let attempt = 0;
+                do {
+                    const randNum = Math.floor(100 + Math.random() * 900);
+                    candidate = `${prefix}${nameSlug}_${randNum}`;
+                    attempt++;
+                } while (users.some(u => u.username === candidate) && attempt < 50);
+
+                return candidate;
+            }
+
+            function generateTeacherPassword() {
+                const words = ['Art', 'Fnon', 'Mhd', 'Tch', 'Edu', 'Creat'];
+                const symbols = ['@', '#', '$'];
+                const word = words[Math.floor(Math.random() * words.length)];
+                const sym = symbols[Math.floor(Math.random() * symbols.length)];
+                const num = Math.floor(1000 + Math.random() * 9000);
+                return `${word}${sym}${num}`;
+            }
+
+            function syncTeacherAccountToUsersDb(teacher, oldUsername) {
+                if (!teacher.username || !teacher.password) return;
+                let users = JSON.parse(localStorage.getItem('users_db') || '[]');
+                
+                let existingUser = null;
+                if (oldUsername) {
+                    existingUser = users.find(u => u.username === oldUsername);
+                }
+                if (!existingUser) {
+                    existingUser = users.find(u => u.username === teacher.username);
+                }
+
+                if (existingUser) {
+                    existingUser.name = teacher.name;
+                    existingUser.username = teacher.username;
+                    existingUser.password = teacher.password;
+                    existingUser.role = 'teacher';
+                    existingUser.institute = 'boys';
+                    existingUser.subject = teacher.subject || '';
+                    existingUser.teacherCode = teacher.code || '';
+                } else {
+                    users.push({
+                        id: Date.now() + Math.floor(Math.random() * 1000),
+                        name: teacher.name,
+                        username: teacher.username,
+                        password: teacher.password,
+                        role: 'teacher',
+                        institute: 'boys',
+                        subject: teacher.subject || '',
+                        teacherCode: teacher.code || ''
+                    });
+                }
+
+                localStorage.setItem('users_db', JSON.stringify(users));
+            }
+
+            // Clipboard helper
+            window.copyCred = function(text, btn) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = 'تم';
+                    btn.style.background = '#10b981';
+                    btn.style.color = '#fff';
+                    setTimeout(() => {
+                        btn.innerHTML = orig;
+                        btn.style.background = '';
+                        btn.style.color = '';
+                    }, 1400);
+                }).catch(() => {
+                    prompt('انسخ النص التالي:', text);
+                });
+            };
+
+            // Toggle password
+            window.togglePwd = function(btn, pwd) {
+                const box = btn.closest('.cred-box');
+                const span = box.querySelector('.pwd-display-span');
+                const isMasked = span.getAttribute('data-masked') === 'true';
+                if (isMasked) {
+                    span.textContent = pwd;
+                    span.setAttribute('data-masked', 'false');
+                    btn.innerHTML = 'إخفاء';
+                } else {
+                    span.textContent = '••••••••';
+                    span.setAttribute('data-masked', 'true');
+                    btn.innerHTML = 'إظهار';
+                }
+            };
+
+            // WhatsApp card
+            window.shareWhatsApp = function(name, username, password, subject, code) {
+                const card = `السلام عليكم ورحمة الله وبركاته،\nالأستاذ الفاضل: ${name}\n\nبيانات حسابكم الرسمي في المنصة الإلكترونية لمعهد الفنون الجميلة للبنين:\n- اسم المستخدم (اليوزر نيم): ${username}\n- كلمة المرور (الباسوورد): ${password}\n- المادة الدراسية: ${subject || '-'}\n- كود المادة: ${code || '-'}\n\nرابط تسجيل الدخول للمنصة:\n${window.location.origin}/index.html\n\nتمنياتنا لكم بعام دراسي حافل بالعطاء.`;
+                navigator.clipboard.writeText(card).then(() => {
+                    alert(`تم نسخ بطاقة الدخول للأستاذ (${name}) بنجاح!\nيمكنك الآن لصقها في محادثة الواتساب.`);
+                }).catch(() => {
+                    prompt('انسخ نص البطاقة التالي:', card);
+                });
+            };
+
+            // Single Account Regenerate
+            window.regenSingleAccount = function(idx) {
+                let teachers = JSON.parse(localStorage.getItem('teachers_boys') || '[]');
+                const teacher = teachers[idx];
+                if (!teacher) return;
+                if (!confirm(`هل تريد تجديد بيانات حساب الأستاذ (${teacher.name}) وتوليد اسم مستخدم وكلمة مرور جديدة؟`)) {
+                    return;
+                }
+                const oldUsername = teacher.username;
+                teacher.username = generateTeacherUsername(teacher.name, idx + 1);
+                teacher.password = generateTeacherPassword();
+                teacher.accountActive = true;
+                syncTeacherAccountToUsersDb(teacher, oldUsername);
+                localStorage.setItem('teachers_boys', JSON.stringify(teachers));
+
+                if (window.ActivityTracker) {
+                    ActivityTracker.logActivity(
+                        'تجديد حساب مدرس',
+                        `قام بتجديد حساب الأستاذ (${teacher.name}) في معهد البنين إلى: ${teacher.username}`,
+                        'users'
+                    );
+                }
+                renderBoysAccounts();
+                alert(`تم تجديد بيانات الحساب للأستاذ (${teacher.name}) بنجاح!\n\nاسم المستخدم الجديد: ${teacher.username}\nكلمة المرور الجديدة: ${teacher.password}`);
+            };
+
+            // Single Account Edit
+            window.editSingleAccount = function(idx) {
+                let teachers = JSON.parse(localStorage.getItem('teachers_boys') || '[]');
+                const teacher = teachers[idx];
+                if (!teacher) return;
+
+                const newUser = prompt(`تعديل اسم المستخدم (اليوزر نيم) للأستاذ (${teacher.name}):`, teacher.username || '');
+                if (newUser === null) return;
+                const newPass = prompt(`تعديل كلمة المرور (الباسوورد) للأستاذ (${teacher.name}):`, teacher.password || '');
+                if (newPass === null) return;
+
+                const trimmedU = newUser.trim();
+                const trimmedP = newPass.trim();
+                if (!trimmedU || !trimmedP) {
+                    alert('لا يمكن ترك اسم المستخدم أو كلمة المرور فارغين.');
+                    return;
+                }
+
+                const oldUsername = teacher.username;
+                teacher.username = trimmedU;
+                teacher.password = trimmedP;
+                teacher.accountActive = true;
+                syncTeacherAccountToUsersDb(teacher, oldUsername);
+                localStorage.setItem('teachers_boys', JSON.stringify(teachers));
+
+                if (window.ActivityTracker) {
+                    ActivityTracker.logActivity(
+                        'تعديل حساب مدرس يدوياً',
+                        `قام بتعديل حساب الأستاذ (${teacher.name}) في معهد البنين: ${trimmedU}`,
+                        'users'
+                    );
+                }
+                renderBoysAccounts();
+                alert(`تم تحديث بيانات الحساب للأستاذ (${teacher.name}) بنجاح!`);
+            };
+
+            // Render function
+            function renderBoysAccounts() {
+                const tbody = document.getElementById('boys-accounts-tbody');
+                const emptyState = document.getElementById('boys-empty-state');
+                if (!tbody) return;
+
+                let teachers = JSON.parse(localStorage.getItem('teachers_boys') || '[]');
+
+                // Auto-seed credentials for any missing them
+                let changed = false;
+                teachers.forEach((t, i) => {
+                    t._origIdx = i;
+                    if (!t.username || !t.password) {
+                        t.username = generateTeacherUsername(t.name, i + 1);
+                        t.password = generateTeacherPassword();
+                        t.accountActive = true;
+                        syncTeacherAccountToUsersDb(t);
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    localStorage.setItem('teachers_boys', JSON.stringify(teachers));
+                }
+
+                // Update Stats
+                const total = teachers.length;
+                const active = teachers.filter(t => t.username && t.password).length;
+                const subjectsSet = new Set();
+                teachers.forEach(t => {
+                    if (t.assignments) t.assignments.forEach(a => { if (a.subject) subjectsSet.add(a.subject); });
+                    if (t.subject) subjectsSet.add(t.subject);
+                });
+
+                document.getElementById('stat-total-boys').textContent = total;
+                document.getElementById('stat-active-boys').textContent = active;
+                document.getElementById('stat-subjects-boys').textContent = subjectsSet.size;
+
+                // Filter search
+                const query = (document.getElementById('search-boys-inp')?.value || '').trim().toLowerCase();
+                const filtered = teachers.filter(t => {
+                    if (!query) return true;
+                    const combined = `${t.name || ''} ${t.username || ''} ${t.subject || ''} ${t.code || ''} ${t.dept || ''} ${t.genSpec || ''} ${t.exactSpec || ''}`.toLowerCase();
+                    return combined.includes(query);
+                });
+
+                tbody.innerHTML = '';
+                if (filtered.length === 0) {
+                    if (emptyState) emptyState.style.display = 'block';
+                    return;
+                } else {
+                    if (emptyState) emptyState.style.display = 'none';
+                }
+
+                filtered.forEach((t, idx) => {
+                    const tr = document.createElement('tr');
+
+                    let primarySub = t.subject || '-';
+                    let primaryCode = t.code || '';
+                    if (t.assignments && t.assignments.length > 0) {
+                        primarySub = t.assignments[0].subject || primarySub;
+                        primaryCode = t.assignments[0].code || primaryCode;
+                    }
+
+                    const safeName = (t.name || '').replace(/'/g, "\\'");
+                    const safeUser = (t.username || '').replace(/'/g, "\\'");
+                    const safePass = (t.password || '').replace(/'/g, "\\'");
+                    const safeSub = (primarySub || '').replace(/'/g, "\\'");
+                    const safeCode = (primaryCode || '').replace(/'/g, "\\'");
+
+                    tr.innerHTML = `
+                        <td><strong>${idx + 1}</strong></td>
+                        <td>
+                            <div style="font-weight: 800; font-size: 1rem; color: #0f172a;">${t.name || '-'}</div>
+                            <div style="font-size: 0.8rem; color: #64748b;">هاتف: ${t.phone || '-'}</div>
+                        </td>
+                        <td>
+                            <div>${t.genSpec || '-'}</div>
+                            <div style="font-size: 0.8rem; color: #0284c7;">${t.exactSpec || ''}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: bold; color: #1e3a8a;">${t.dept || '-'}</div>
+                            <div style="font-size: 0.8rem; color: #64748b;">${t.stage || ''}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 700; color: #0f172a;">${primarySub}</div>
+                            ${primaryCode ? `<span class="code-pill">${primaryCode}</span>` : ''}
+                        </td>
+                        <td>
+                            <div class="cred-box">
+                                <span class="cred-val" style="color: #0284c7;">${t.username || '-'}</span>
+                                <button type="button" class="btn-mini no-print" onclick="copyCred('${safeUser}', this)" title="نسخ اليوزر نيم">نسخ</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cred-box">
+                                <span class="cred-val pwd-display-span" data-masked="true" style="color: #10b981; min-width: 75px; text-align: center;">••••••••</span>
+                                <span class="pwd-print-span" style="display: none; color: #10b981;">${t.password || ''}</span>
+                                <button type="button" class="btn-mini no-print" onclick="togglePwd(this, '${safePass}')" title="إظهار/إخفاء">إظهار</button>
+                                <button type="button" class="btn-mini no-print" onclick="copyCred('${safePass}', this)" title="نسخ الباسوورد">نسخ</button>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-status">
+                                مفعل بالنظام
+                            </span>
+                        </td>
+                        <td class="no-print">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" class="btn-mini" onclick="editSingleAccount(${t._origIdx})" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-weight: bold; cursor: pointer; padding: 5px 9px; border-radius: 6px;" title="تعديل اسم المستخدم أو كلمة المرور يدوياً">
+                                    تعديل
+                                </button>
+                                <button type="button" class="btn-mini" onclick="regenSingleAccount(${t._origIdx})" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-weight: bold; cursor: pointer; padding: 5px 9px; border-radius: 6px;" title="توليد وتجديد يوزر وباسوورد جديد">
+                                    تجديد
+                                </button>
+                                <button type="button" class="btn-whatsapp" onclick="shareWhatsApp('${safeName}', '${safeUser}', '${safePass}', '${safeSub}', '${safeCode}')" title="مشاركة بيانات الحساب عبر الواتساب">
+                                    واتساب
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Search input listener
+            document.getElementById('search-boys-inp')?.addEventListener('input', renderBoysAccounts);
+            document.getElementById('btn-refresh-boys')?.addEventListener('click', renderBoysAccounts);
+
+            // Bulk generate
+            document.getElementById('btn-gen-all-boys')?.addEventListener('click', () => {
+                if (!confirm('هل تريد توليد وتحديث حسابات الدخول (اليوزر نيم والباسوورد) لجميع مدرسي معهد البنين؟\n\nسيتم إنشاء حساب رسمي وتفعيله في النظام فوراً.')) {
+                    return;
+                }
+
+                let teachers = JSON.parse(localStorage.getItem('teachers_boys') || '[]');
+                teachers.forEach((t, i) => {
+                    if (!t.username) t.username = generateTeacherUsername(t.name, i + 1);
+                    if (!t.password) t.password = generateTeacherPassword();
+                    t.accountActive = true;
+                    syncTeacherAccountToUsersDb(t);
+                });
+
+                localStorage.setItem('teachers_boys', JSON.stringify(teachers));
+
+                if (window.ActivityTracker) {
+                    ActivityTracker.logActivity(
+                        'توليد حسابات مدرسي البنين',
+                        `قام بتوليد وتحديث حسابات الدخول لجميع مدرسي معهد البنين (${teachers.length}) وتفعيلها في قاعدة المستخدمين.`,
+                        'users'
+                    );
+                }
+
+                renderBoysAccounts();
+                alert(`تم بنجاح توليد وتفعيل حسابات الدخول لجميع مدرسي معهد البنين!\nإجمالي المدرسين: ${teachers.length}`);
+            });
+
+            // CSV Export
+            document.getElementById('btn-export-csv-boys')?.addEventListener('click', () => {
+                const teachers = JSON.parse(localStorage.getItem('teachers_boys') || '[]');
+                if (teachers.length === 0) {
+                    alert('لا يوجد مدرسين مسجلين في معهد البنين لتصدير حساباتهم.');
+                    return;
+                }
+
+                const headers = ['التسلسل', 'الاسم الرباعي', 'المعهد', 'الاختصاص العام', 'الاختصاص الدقيق', 'القسم', 'المادة الأساسية', 'كود المادة', 'اسم المستخدم (اليوزر)', 'كلمة المرور (الباسوورد)', 'رقم الهاتف', 'حالة الحساب'];
+                const rows = teachers.map((t, idx) => {
+                    let primarySub = t.subject || '-';
+                    let primaryCode = t.code || '';
+                    if (t.assignments && t.assignments.length > 0) {
+                        primarySub = t.assignments[0].subject || primarySub;
+                        primaryCode = t.assignments[0].code || primaryCode;
+                    }
+                    return [
+                        idx + 1,
+                        `"${(t.name || '').replace(/"/g, '""')}"`,
+                        '"معهد الفنون الجميلة للبنين"',
+                        `"${(t.genSpec || '').replace(/"/g, '""')}"`,
+                        `"${(t.exactSpec || '').replace(/"/g, '""')}"`,
+                        `"${(t.dept || '').replace(/"/g, '""')}"`,
+                        `"${(primarySub || '').replace(/"/g, '""')}"`,
+                        `"${primaryCode}"`,
+                        `"${t.username || ''}"`,
+                        `"${t.password || ''}"`,
+                        `"${t.phone || ''}"`,
+                        '"مفعل جاهز للدخول"'
+                    ].join(',');
+                });
+
+                const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `كشف_حسابات_مدرسي_معهد_البنين_${new Date().toISOString().slice(0, 10)}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+
+            // Initial render
+            renderBoysAccounts();
+        });
+    </script>
+</body>
+</html>

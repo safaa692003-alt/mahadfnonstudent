@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>معهد الفنون الجميلة للبنين</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="style.css?v=20261022_pms1235">
+    <link rel="stylesheet" href="institute.css?v=20261113_1">
+    
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <!-- html2pdf for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+    <script>
+        try {
+            const _u = JSON.parse(localStorage.getItem('current_user') || sessionStorage.getItem('current_user') || '{}');
+            if (_u.role === 'teacher') {
+                document.documentElement.classList.add('user-is-teacher');
+            }
+        } catch(e) {}
+    </script>
+    <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+    <header class="institute-header">
+        <h1> معهد الفنون الجميلة للبنين</h1>
+        <p>مرحباً بك، <span id="header-user"></span></p>
+    </header>
+
+    <nav class="institute-nav">
+        <ul>
+            <li>
+                <a href="index.html" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">الصفحة الرئيسية</span>
+                </a>
+            </li>
+            <li>
+                <a href="#stages" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">المراحل الدراسية</span>
+                </a>
+            </li>
+            <li>
+                <a href="#teachers" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">مدرسي المعهد</span>
+                </a>
+            </li>
+            <li>
+                <a href="teachers-accounts-boys.html" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">حسابات مدرسي المعهد</span>
+                </a>
+            </li>
+            <li>
+                <a href="#admin-form" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">استمارة الادارة</span>
+                </a>
+            </li>
+            <li>
+                <a href="students-lists.html" target="_blank" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">قوائم أسماء الطلبة</span>
+                </a>
+            </li>
+            <li>
+                <a href="student-entry.html?type=boys" target="_blank" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">إدخال قيد طالب</span>
+                </a>
+            </li>
+            <li>
+                <a href="student-records.html?type=boys" target="_blank" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">قيود الطلبة (A3)</span>
+                </a>
+            </li>
+            <li>
+                <a href="student-result.html" target="_blank" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">نتائج البنين</span>
+                </a>
+            </li>
+            <li>
+                <a href="master-sheet-boys.html" target="_blank" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">صفحة الماستر شيت (A3)</span>
+                </a>
+            </li>
+            <li>
+                <a href="#master-sheet" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">الماستر شيت</span>
+                </a>
+            </li>
+            <li>
+                <a href="#schedule" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">الجدول الدراسي</span>
+                </a>
+            </li>
+            <li>
+                <a href="admin-mail.html" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">بريد الادارة</span>
+                </a>
+            </li>
+            <li>
+                <a href="dashboard.html" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">لوحة التحكم</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" id="logout-btn" class="nav-3d-btn nav-3d-orange">
+                    <span class="nav-3d-title">تسجيل الخروج</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Stages Section -->
+                        <section id="stages">
+            <h2 class="section-title">المواد الدراسية للمراحل حسب الأقسام</h2>
+
+                <div class="tabs-container">
+                    <button class="tab-btn active" data-target="dept-art"> قسم الفنون التشكيلية</button>
+                    <button class="tab-btn" data-target="dept-calligraphy"> قسم الخط والزخرفة</button>
+                    <button class="tab-btn" data-target="dept-theater"> قسم الفنون المسرحية</button>
+                </div>
+
+
+                
+
+            <div id="dept-art" class="tab-content active" style="margin-top: 20px;">
+                <div class="stages-grid">
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الأولى (الأولى فنون تشكيلية)</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> تاريخ الفنون الجميلة</li>
+                        <li> عناصر واسس العمل الفني</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التصوير الفوتوغرافي</li>
+                        <li> علم النفس التربوي</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> فن التمثيل</li>
+                        <li> التربية الرياضية</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>قسم الفنون التشكيلية المرحلة الثانية</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> الحاسوب</li>
+                        <li> طرائق التدريس العامة</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التربية الجمالية</li>
+                        <li> النحت والفخار</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> المسرح المدرسي</li>
+                        <li> المنظور</li>
+                    </ul>
+                </div>
+
+                </div> <!-- Close stages-grid for stages 1 and 2 -->
+
+                    <div class="branch-tabs-container">
+                        <button class="branch-btn active" data-target="branch-painting">فرع الرسم</button>
+                        <button class="branch-btn" data-target="branch-sculpture">فرع النحت</button>
+                        <button class="branch-btn" data-target="branch-pottery">فرع الفخار</button>
+                        <button class="branch-btn" data-target="branch-graphic">فرع الكرافيك</button>
+                    </div>
+
+
+                <!-- Painting Branch -->
+                    <div id="branch-painting" class="branch-content active">
+                    <div class="stages-grid" style="padding: 0;">
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الثالثة (رسم)</h3></div>
+                            <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> الحاسوب التخصصي</li>
+                        <li> طرائق تدريس التربية الفنية</li>
+                        <li> تاريخ الفن التشكيلي</li>
+                        <li> التخطيط</li>
+                        <li> الألوان</li>
+                        <li> الإنشاء ( تصويري )</li>
+                        <li> جداريات</li>
+                        <li> التشريح</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الرابعة (رسم)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> قياس والتقويم</li>
+                                <li> مناهج وإسس البحث العلمي</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> علم الجمال</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الألوان</li>
+                                <li> الإنشاء ( التصويري )</li>
+                                <li> جداريات</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الخامسة (رسم)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> المشاهدة والتطبيق</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التحليل والنقد الفني</li>
+                                <li> التخطيط</li>
+                                <li> الألوان</li>
+                                <li> الإنشاء ( التصويري )</li>
+                                <li> جداريات</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sculpture Branch -->
+                    <div id="branch-sculpture" class="branch-content">
+                    <div class="stages-grid" style="padding: 0;">
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الثالثة (نحت)</h3></div>
+                            <ul class="subjects-list">
+                                <li> التربية الإسلامية</li>
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> الحاسوب التخصصي</li>
+                                <li> طرائق تدريس التربية الفنية</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الإنشاء ( نحتي )</li>
+                                <li> جداريات</li>
+                                <li> تشريح</li>
+                                <li> نحت عملي</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الرابعة (نحت)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> قياس والتقويم</li>
+                                <li> مناهج وإسس البحث العلمي</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> علم الجمال</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الإنشاء ( نحتي )</li>
+                                <li> ميدالية</li>
+                                <li> نحت عملي</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الخامسة (نحت)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> المشاهدة والتطبيق</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التحليل والنقد الفني</li>
+                                <li> التخطيط</li>
+                                <li> الإنشاء ( نحتي )</li>
+                                <li> ميدالية</li>
+                                <li> نحت عملي</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pottery Branch -->
+                    <div id="branch-pottery" class="branch-content">
+                    <div class="stages-grid" style="padding: 0;">
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الثالثة (فخار)</h3></div>
+                            <ul class="subjects-list">
+                                <li> التربية الإسلامية</li>
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> الحاسوب التخصصي</li>
+                                <li> طرائق تدريس التربية الفنية</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الجداريات</li>
+                                <li> نحت فخاري</li>
+                                <li> فخار عملي</li>
+                                <li> كيمياء زجاج</li>
+                                <li> تصميم</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الرابعة (فخار)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> قياس والتقويم</li>
+                                <li> مناهج وإسس البحث العلمي</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> علم الجمال</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الألوان</li>
+                                <li> الإنشاء ( فخاري )</li>
+                                <li> نحت عملي</li>
+                                <li> فخاري عملي</li>
+                                <li> كيمياء زجاج</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الخامسة (فخار)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> المشاهدة والتطبيق</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التحليل والنقد الفني</li>
+                                <li> التخطيط</li>
+                                <li> الألوان</li>
+                                <li> الإنشاء ( فخاري )</li>
+                                <li> فخار عملي</li>
+                                <li> كيمياء زجاج</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="branch-graphic" class="branch-content">
+                    <div class="stages-grid" style="padding: 0;">
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الثالثة (كرافيك)</h3></div>
+                            <ul class="subjects-list">
+                                <li> التربية الإسلامية</li>
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> الحاسوب التخصصي</li>
+                                <li> طرائق تدريس التربية الفنية</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الألوان</li>
+                                <li> كرافيك عملي</li>
+                                <li> تصميم</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الرابعة (كرافيك)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> قياس والتقويم</li>
+                                <li> مناهج وإسس البحث العلمي</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> علم الجمال</li>
+                                <li> التخطيط والألوان والكرافيك</li>
+                                <li> الإنشاء ( كرافيك)</li>
+                                <li> كرافيك عملي</li>
+                                <li> سكرين</li>
+                            </ul>
+                        </div>
+                        <div class="stage-card">
+                            <div class="stage-header"><h3>المرحلة الخامسة (كرافيك)</h3></div>
+                            <ul class="subjects-list">
+                                <li> اللغة العربية</li>
+                                <li> اللغة الإنكليزية</li>
+                                <li> المشاهدة والتطبيق</li>
+                                <li> تاريخ الفن التشكيلي</li>
+                                <li> التحليل والنقد الفني</li>
+                                <li> التخطيط</li>
+                                <li> الإنشاء ( كرافيكي )</li>
+                                <li> كرافيك عملي</li>
+                                <li> سكرين</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+            </div>
+            </div> <!-- Close previous tab content -->
+
+                <div id="dept-calligraphy" class="tab-content" style="margin-top: 20px;">
+                <div class="stages-grid">
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الأولى</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> تاريخ الفنون الجميلة</li>
+                        <li> عناصر واسس العمل الفني</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التصوير الفوتوغرافي</li>
+                        <li> علم النفس التربوي</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> فن التمثيل</li>
+                        <li> التربية الرياضية</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>قسم الفنون التشكيلية المرحلة الثانية</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> الحاسوب</li>
+                        <li> طرائق التدريس العامة</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التربية الجمالية</li>
+                        <li> النحت والفخار</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> المسرح المدرسي</li>
+                        <li> المنظور</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الثالثة</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> الحاسوب التخصصي</li>
+                        <li> طرائق تدريس التربية الفنية</li>
+                        <li> تاريخ الخط والزخرفة</li>
+                        <li> محاكاة</li>
+                        <li> تقنيات مواد</li>
+                        <li> الخط العربي</li>
+                        <li> فن الزخرفة</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الرابعة</h3></div>
+                    <ul class="subjects-list">
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> الحاسوب التخصصي</li>
+                        <li> قياس والتقويم</li>
+                        <li> مناهج واسس البحث العلمي</li>
+                        <li> محاكاة</li>
+                        <li> تكوين</li>
+                        <li> الخط العربي</li>
+                        <li> فن الزخرفة</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الخامسة</h3></div>
+                    <ul class="subjects-list">
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> حاسوب تخصصي</li>
+                        <li> المشاهدة والتطبيق</li>
+                        <li> التحليل والنقد الفني</li>
+                        <li> تكوين</li>
+                        <li> الخط العربي</li>
+                        <li> فن الزخرفة</li>
+                    </ul>
+                </div>
+                </div>
+            </div>
+                </div>
+                <!-- End Last Dept -->
+
+                <div id="dept-theater" class="tab-content" style="margin-top: 20px;">
+                <div class="stages-grid">
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الأولى (الأولى مسرح)</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> تاريخ الفنون الجميلة</li>
+                        <li> عناصر واسس العمل الفني</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التصوير الفوتوغرافي</li>
+                        <li> علم النفس التربوي</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> فن التمثيل</li>
+                        <li> التربية الرياضية</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>قسم الفنون المسرحية المرحلة الثانية</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> اللغة الكردية</li>
+                        <li> الحاسوب</li>
+                        <li> طرائق التدريس العامة</li>
+                        <li> الموسيقى والإنشاد</li>
+                        <li> التربية الجمالية</li>
+                        <li> النحت والفخار</li>
+                        <li> الأشغال اليدوية</li>
+                        <li> التخطيط والألوان والكرافيك</li>
+                        <li> الخط العربي والزخرفة</li>
+                        <li> المسرح المدرسي</li>
+                        <li> المنظور</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الثالثة</h3></div>
+                    <ul class="subjects-list">
+                        <li> التربية الإسلامية</li>
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> الحاسوب التخصصي</li>
+                        <li> طرائق تدريس التربية الفنية</li>
+                        <li> تاريخ المسرح</li>
+                        <li> الإزياء</li>
+                        <li> الإضاءة</li>
+                        <li> مبادئ الإخراج</li>
+                        <li> التمثيل</li>
+                        <li> الصوت والإلقاء</li>
+                        <li> إبتكار وصامت</li>
+                        <li> مسرح غنائي وتذوق موسيقي</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الرابعة</h3></div>
+                    <ul class="subjects-list">
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> قياس والتقويم</li>
+                        <li> مناهج واسس البحث العلمي</li>
+                        <li> تاريخ المسرح</li>
+                        <li> علم الجمال</li>
+                        <li> الديكور والمناظر المسرحية</li>
+                        <li> المكياج</li>
+                        <li> التمثيل</li>
+                        <li> الإخراج</li>
+                        <li> الصوت والإلقاء</li>
+                        <li> إدارة الإنتاج</li>
+                        <li> مسرح غنائي وتذوق موسيقي</li>
+                    </ul>
+                </div>
+                <div class="stage-card">
+                    <div class="stage-header"><h3>المرحلة الخامسة</h3></div>
+                    <ul class="subjects-list">
+                        <li> اللغة العربية</li>
+                        <li> اللغة الإنكليزية</li>
+                        <li> المشاهدة والتطبيق</li>
+                        <li> التحليل والنقد المسرحي</li>
+                        <li> التأليف المسرحي</li>
+                        <li> التمثيل</li>
+                        <li> الإخراج</li>
+                        <li> الصوت والإلقاء</li>
+                        <li> ابتكار وصامت</li>
+                        <li> المسرح العربي</li>
+                    </ul>
+                </div>
+                </div>
+            </div>
+                </div>
+                <!-- End Last Dept -->
+            </section>
+
+        <!-- Teachers Section -->
+        <section id="teachers" class="teachers-section">
+            <h2 class="section-title">مدرسي المعهد</h2>
+
+            <!-- Add Teacher Form -->
+            <div id="add-teacher-section" style="background: white; padding: 20px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 2px solid transparent; transition: all 0.3s ease;">
+                <h3 id="add-teacher-title" style="margin-bottom: 20px; color: var(--ink-blue-dark);">إضافة مدرس جديد</h3>
+                <form id="add-teacher-form">
+                    <input type="hidden" id="edit-teacher-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الاسم الرباعي</label>
+                            <input type="text" id="teacher-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الاختصاص العام</label>
+                            <input type="text" id="teacher-gen-spec" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الاختصاص الدقيق</label>
+                            <input type="text" id="teacher-exact-spec" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>سنة التخرج</label>
+                            <input type="number" id="teacher-grad-year" required>
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ التولد</label>
+                            <input type="date" id="teacher-dob" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="teacher-phone" required>
+                        </div>
+                    </div>
+                    <!-- مجموعة المواد (3 مجموعات لكل منها القسم والفرع والمرحلة والمادة والكود واليوم والتوقيت) -->
+                    <!-- المجموعة الأولى -->
+                    <div class="subject-assignment-group">
+                        <div class="subject-assignment-header">
+                            
+                            <span>المادة الأولى (الأساسية)</span>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> القسم</label>
+                                <select id="teacher-dept-1" required>
+                                    <option value="">-- اختر القسم --</option>
+                                    <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                    <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                    <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الفرع</label>
+                                <select id="teacher-branch-1">
+                                    <option value="">-- اختر الفرع --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المرحلة</label>
+                                <select id="teacher-stage-1" required>
+                                    <option value="">-- اختر المرحلة --</option>
+                                    <option value="الأولى">المرحلة الأولى</option>
+                                    <option value="الثانية">المرحلة الثانية</option>
+                                    <option value="الثالثة">المرحلة الثالثة</option>
+                                    <option value="الرابعة">المرحلة الرابعة</option>
+                                    <option value="الخامسة">المرحلة الخامسة</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المادة</label>
+                                <select id="teacher-subject-1" required>
+                                    <option value="">-- اختر المادة --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الكود</label>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <input type="text" id="teacher-code-1" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="انقر لنسخ الكود" dir="ltr" onclick="this.select(); window.copyCodeToClipboard(this.value, this);" style="flex: 1; cursor: pointer;">
+                                    <button type="button" class="btn" onclick="window.copyCodeToClipboard(document.getElementById('teacher-code-1').value, this)" title="نسخ الكود" style="background: #0284c7; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; white-space: nowrap;">
+                                        نسخ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> اليوم</label>
+                                <select id="teacher-day-1">
+                                    <option value="">-- اختر اليوم --</option>
+                                    <option value="الأحد">الأحد</option>
+                                    <option value="الإثنين">الإثنين</option>
+                                    <option value="الثلاثاء">الثلاثاء</option>
+                                    <option value="الأربعاء">الأربعاء</option>
+                                    <option value="الخميس">الخميس</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> التوقيت</label>
+                                <select id="teacher-time-1" dir="ltr" style="text-align: right;">
+                                    <option value="">-- اختر التوقيت --</option>
+                                    <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                    <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                    <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                    <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                    <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                    <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                    <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- المجموعة الثانية -->
+                    <div class="subject-assignment-group">
+                        <div class="subject-assignment-header">
+                            
+                            <span>المادة الثانية (اختيارية)</span>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> القسم</label>
+                                <select id="teacher-dept-2">
+                                    <option value="">-- اختر القسم --</option>
+                                    <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                    <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                    <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الفرع</label>
+                                <select id="teacher-branch-2">
+                                    <option value="">-- اختر الفرع --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المرحلة</label>
+                                <select id="teacher-stage-2">
+                                    <option value="">-- اختر المرحلة --</option>
+                                    <option value="الأولى">المرحلة الأولى</option>
+                                    <option value="الثانية">المرحلة الثانية</option>
+                                    <option value="الثالثة">المرحلة الثالثة</option>
+                                    <option value="الرابعة">المرحلة الرابعة</option>
+                                    <option value="الخامسة">المرحلة الخامسة</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المادة</label>
+                                <select id="teacher-subject-2">
+                                    <option value="">-- اختر المادة --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الكود</label>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <input type="text" id="teacher-code-2" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="انقر لنسخ الكود" dir="ltr" onclick="this.select(); window.copyCodeToClipboard(this.value, this);" style="flex: 1; cursor: pointer;">
+                                    <button type="button" class="btn" onclick="window.copyCodeToClipboard(document.getElementById('teacher-code-2').value, this)" title="نسخ الكود" style="background: #0284c7; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; white-space: nowrap;">
+                                        نسخ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> اليوم</label>
+                                <select id="teacher-day-2">
+                                    <option value="">-- اختر اليوم --</option>
+                                    <option value="الأحد">الأحد</option>
+                                    <option value="الإثنين">الإثنين</option>
+                                    <option value="الثلاثاء">الثلاثاء</option>
+                                    <option value="الأربعاء">الأربعاء</option>
+                                    <option value="الخميس">الخميس</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> التوقيت</label>
+                                <select id="teacher-time-2" dir="ltr" style="text-align: right;">
+                                    <option value="">-- اختر التوقيت --</option>
+                                    <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                    <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                    <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                    <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                    <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                    <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                    <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- المجموعة الثالثة -->
+                    <div class="subject-assignment-group">
+                        <div class="subject-assignment-header">
+                            
+                            <span>المادة الثالثة (اختيارية)</span>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> القسم</label>
+                                <select id="teacher-dept-3">
+                                    <option value="">-- اختر القسم --</option>
+                                    <option value="الفنون التشكيلية">قسم الفنون التشكيلية</option>
+                                    <option value="الخط والزخرفة">قسم الخط والزخرفة</option>
+                                    <option value="الفنون المسرحية">قسم الفنون المسرحية</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الفرع</label>
+                                <select id="teacher-branch-3">
+                                    <option value="">-- اختر الفرع --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المرحلة</label>
+                                <select id="teacher-stage-3">
+                                    <option value="">-- اختر المرحلة --</option>
+                                    <option value="الأولى">المرحلة الأولى</option>
+                                    <option value="الثانية">المرحلة الثانية</option>
+                                    <option value="الثالثة">المرحلة الثالثة</option>
+                                    <option value="الرابعة">المرحلة الرابعة</option>
+                                    <option value="الخامسة">المرحلة الخامسة</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> المادة</label>
+                                <select id="teacher-subject-3">
+                                    <option value="">-- اختر المادة --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> الكود</label>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <input type="text" id="teacher-code-3" class="teacher-code-input" placeholder="يتولد تلقائياً" readonly title="انقر لنسخ الكود" dir="ltr" onclick="this.select(); window.copyCodeToClipboard(this.value, this);" style="flex: 1; cursor: pointer;">
+                                    <button type="button" class="btn" onclick="window.copyCodeToClipboard(document.getElementById('teacher-code-3').value, this)" title="نسخ الكود" style="background: #0284c7; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; white-space: nowrap;">
+                                        نسخ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+                            <div class="form-group">
+                                <label> اليوم</label>
+                                <select id="teacher-day-3">
+                                    <option value="">-- اختر اليوم --</option>
+                                    <option value="الأحد">الأحد</option>
+                                    <option value="الإثنين">الإثنين</option>
+                                    <option value="الثلاثاء">الثلاثاء</option>
+                                    <option value="الأربعاء">الأربعاء</option>
+                                    <option value="الخميس">الخميس</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label> التوقيت</label>
+                                <select id="teacher-time-3" dir="ltr" style="text-align: right;">
+                                    <option value="">-- اختر التوقيت --</option>
+                                    <option value="8:45 - 8:00">8:45 - 8:00</option>
+                                    <option value="9:30 - 8:45">9:30 - 8:45</option>
+                                    <option value="10:15 - 9:30">10:15 - 9:30</option>
+                                    <option value="10:25 - 10:15">10:25 - 10:15</option>
+                                    <option value="11:10 - 10:25">11:10 - 10:25</option>
+                                    <option value="12:50 - 11:10">12:50 - 11:10</option>
+                                    <option value="1:25 - 12:50">1:25 - 12:50</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div style="text-align: left; margin-top: 15px;">
+                        <button type="submit" class="btn btn-primary" id="save-teacher-btn">حفظ المدرس</button>
+                        <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display: none; color: black; border-color: black;">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="admin-actions" style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: flex-end;">
+                <button id="export-excel" class="btn" style="background: #107c41; color: white;"> تصدير Excel</button>
+                <button id="export-word" class="btn" style="background: #2b579a; color: white;"> تصدير Word</button>
+                <button id="export-pdf" class="btn" style="background: #e11d48; color: white;"> تصدير PDF</button>
+            </div>
+
+            <div class="table-responsive" id="teachers-table-container">
+                <table class="users-table" id="teachers-table">
+                    <thead>
+                        <tr>
+                            <th>التسلسل</th>
+                            <th>الاسم الرباعي</th>
+                            <th>الاختصاص العام</th>
+                            <th>الاختصاص الدقيق</th>
+                            <th>القسم</th>
+                            <th>الفرع</th>
+                            <th>المرحلة</th>
+                            <th>المادة</th>
+                            <th>الكود</th>
+                            <th>اليوم</th>
+                            <th>التوقيت</th>
+                            <th>سنة التخرج</th>
+                            <th>تاريخ التولد</th>
+                            <th>رقم الهاتف</th>
+                            <th class="actions-column">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachers-list">
+                        <!-- Teachers populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- بطاقة الانتقال المباشر إلى سجل حسابات مدرسي المعهد -->
+            <div class="card no-print" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 22px 26px; border-radius: 14px; margin-top: 25px; border: 1.5px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.06);">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <span style="font-size: 2.2rem;"></span>
+                    <div>
+                        <h4 style="margin: 0 0 6px 0; color: #1e3a8a; font-size: 1.15rem; font-weight: 800;">
+                            سجل وبيانات دخول مدرسي معهد البنين (يوزر نيم وباسوورد)
+                        </h4>
+                        <p style="margin: 0; color: #1e40af; font-size: 0.92rem;">
+                            تم تخصيص صفحة مستقلة لمعهد البنين لإدارة وتوليد بيانات الدخول الرسمية، كلمات المرور، طباعة الكشوفات وتصديرها بصيغة Excel (CSV).
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <a href="teachers-accounts-boys.html" class="btn" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; text-decoration: none; padding: 11px 22px; border-radius: 9px; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28); transition: all 0.2s ease;">
+                        فتح سجل حسابات المدرسين ⇦
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Form Section -->
+        <section id="admin-form" class="admin-form-section" style="display: none;">
+            
+            <!-- Navigation Control Panel (No Print) -->
+            <div class="admin-nav-control no-print">
+                <!-- البحث وفتح الاستمارة بواسطة الكود -->
+                <div class="code-search-box">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.05rem; color: #f8fafc;">فتح الاستمارة بواسطة كود المادة</div>
+                            <div style="font-size: 0.85rem; color: #94a3b8;">أدخل كود المادة (المكون من 5 أرقام وحرف) لفتح استمارة الدرجات الخاصة بها مباشرة</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="quick-code-search-boys" placeholder="مثال: 43965L" maxlength="20" dir="ltr" autocomplete="off" style="padding: 9px 14px; border-radius: 8px; border: 1.5px solid #475569; background: #0f172a; color: #38bdf8; font-family: monospace; font-weight: bold; font-size: 1.1rem; letter-spacing: 2px; text-align: center; text-transform: uppercase; width: 170px;">
+                        <button type="button" class="btn" onclick="handleQuickCodeSearch('boys')" style="background: #0284c7; color: white; padding: 9px 18px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);">
+                             فتح الاستمارة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 1: Departments -->
+                <div class="nav-control-block">
+                    <div class="control-block-title">
+                         الأقسام الدراسية بالمعهد
+                    </div>
+                    <div class="dept-pills-grid" id="admin-dept-list-boys"></div>
+                </div>
+
+                <!-- Level 2: Branches -->
+                <div class="nav-control-block" id="admin-branch-control-block-boys">
+                    <div class="control-block-title">
+                         الفروع الدراسية بالقسم
+                    </div>
+                    <div class="branch-pills-grid" id="admin-branch-list-boys"></div>
+                </div>
+
+                <!-- Level 3: Stages -->
+                <div class="nav-control-block">
+                    <div class="control-block-title">
+                         المراحل الدراسية
+                    </div>
+                    <div class="stage-pills-grid" id="admin-stage-list-boys"></div>
+                </div>
+
+                <!-- Level 4: Subject Forms -->
+                <div class="nav-control-block">
+                    <div class="control-block-title">
+                         استمارات المواد الدراسية للمرحلة والفرع المحدد
+                    </div>
+                    <div class="subject-pills-grid" id="admin-subject-list-boys"></div>
+                </div>
+
+                <!-- Current Selection & Quick Actions -->
+                <div class="current-selection-bar no-print" id="current-selection-bar-boys" style="display: none;">
+                    <div class="selection-info">
+                        <span class="selection-tag"> القسم: <strong id="current-dept-tag-boys">-</strong></span>
+                        <span class="selection-tag"> الفرع: <strong id="current-branch-tag-boys">-</strong></span>
+                        <span class="selection-tag"> المرحلة: <strong id="current-stage-tag-boys">-</strong></span>
+                        <span class="selection-tag"> المادة: <strong id="current-subject-tag-boys">-</strong></span>
+                        <span class="selection-tag" id="current-code-tag-boys"> الكود: <strong style="font-family: monospace; color: #38bdf8;">-</strong></span>
+                    </div>
+                    <div class="selection-actions">
+                        <button class="btn-action print-btn" onclick="printAdminForm('boys')"> طباعة الاستمارة</button>
+                        <button class="btn-action reset-btn" onclick="clearCurrentAdminForm()"> تفريغ الدرجات</button>
+                        <button class="btn-action lock-btn" onclick="lockAdminForm('boys')" title="إغلاق وقفل الاستمارة لحمايتها"> قفل وإغلاق الاستمارة</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة الاستمارة المقفلة (تظهر في حال عدم إدخال الكود) -->
+            <div id="admin-form-locked-boys" class="admin-form-locked-card no-print">
+                <div class="locked-icon-wrapper">
+                    
+                </div>
+                <h3 style="color: #0f172a; margin-bottom: 10px; font-size: 1.45rem; font-weight: 800;">الاستمارة مقفلة</h3>
+                <p style="color: #64748b; font-size: 0.98rem; margin-bottom: 25px; max-width: 520px; line-height: 1.7;">
+                    لحماية سرية الدرجات والبيانات، تم إغلاق جميع الاستمارات ولا تظهر أي استمارة إلا بعد إدخال <strong>كود المادة</strong> الخاص بها والمولد للمدرس.
+                </p>
+                <div class="locked-input-box" style="display: flex; gap: 10px; justify-content: center; align-items: center; max-width: 440px; width: 100%;">
+                    <input type="text" id="locked-code-input-boys" placeholder="مثال: 43965L" maxlength="20" dir="ltr" autocomplete="off" style="padding: 12px 16px; border-radius: 10px; border: 2px solid #cbd5e1; font-family: monospace; font-weight: bold; font-size: 1.3rem; letter-spacing: 3px; text-align: center; text-transform: uppercase; width: 220px; outline: none; transition: all 0.2s;">
+                    <button type="button" onclick="unlockFormWithCode('boys')" style="background: #0284c7; color: white; border: none; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); transition: all 0.2s;">
+                         فتح الاستمارة
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة الاستمارة الرسمية (مخفية افتراضياً ولا تظهر إلا بعد إدخال الكود) -->
+            <div id="admin-form-card-boys" class="admin-form-card" style="display: none;">
+                <div class="admin-form-header">
+                    <div style="text-align: right; line-height: 1.4;">
+                        <div>المديرية العامة لاعداد المعلمين</div>
+                        <div>والتدريب والتطوير التربوي</div>
+                        <div>معهد الفنون الجميلة للبنين</div>
+                        <div>في المثنى</div>
+                    </div>
+                    <div style="text-align: center; line-height: 1.5; padding-top: 5px;">
+                        <div style="margin-bottom: 5px; font-size: 1.15rem; font-weight: bold;">
+                            استمارة الدرجات <span id="admin-form-stage-boys">للمرحلة الاولى</span>
+                        </div>
+                        <div>للعام الدراسي 2026 - 2027</div>
+                    </div>
+                    <div style="text-align: right; line-height: 1.6;">
+                        <div style="margin-bottom: 3px;">القسم : <input type="text" id="admin-form-dept-boys" style="border:none; width:130px; font-family: inherit; font-weight: bold; text-align: center; background: transparent;"></div>
+                        <div style="margin-bottom: 3px;">الفرع : <input type="text" id="admin-form-branch-boys" style="border:none; width:130px; font-family: inherit; font-weight: bold; text-align: center; background: transparent;"></div>
+                        <div style="margin-bottom: 3px;">المادة : <input type="text" id="admin-form-subject-boys" style="border:none; width:130px; font-family: inherit; font-weight: bold; text-align: center; background: transparent;"></div>
+                        <div style="display: none;">كود المادة : <input type="text" id="admin-form-code-boys" readonly style="border:none; width:110px; font-family: monospace; font-weight: bold; text-align: center; color: #0284c7; letter-spacing: 1px; background: transparent;"></div>
+                        <div style="display: none;">مدرس المادة : <input type="text" id="admin-form-teacher-boys" style="border:none; width:110px; font-family: inherit; font-weight: bold; text-align: center; background: transparent;"></div>
+                    </div>
+                </div>
+
+                <!-- شريط التبديل بين قائمتي المرحلة الأولى والثانية (فنون تشكيلية / مسرح) -->
+                <div id="admin-form-lists-bar-boys" class="no-print" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;">
+                    <span style="font-weight: 800; color: #1e3a8a; font-size: 0.92rem;">قوائم طلبة المرحلة:</span>
+                    <div id="admin-form-lists-buttons-boys" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="marks-table">
+                        <thead>
+                            <tr style="background-color: #e2e8f0;">
+                                <th class="col-seq">ت</th>
+                                <th class="col-student-id">رقم الطالب</th>
+                                <th class="col-name">الاسم الثلاثي</th>
+                                <th class="vertical-th col-grade">درجة الفصل الاول</th>
+                                <th class="vertical-th col-grade">درجة نصف السنة</th>
+                                <th class="vertical-th col-grade">درجة النصف الثاني</th>
+                                <th class="vertical-th col-grade">درجة السعي السنوي</th>
+                                <th class="vertical-th col-grade">درجة الامتحان النهائي</th>
+                                <th class="vertical-th col-grade" style="background-color: #cbd5e1;">الدرجة النهائية</th>
+                                <th class="vertical-th col-grade" style="background-color: #e2e8f0;">درجة الاكمال</th>
+                                <th class="vertical-th col-grade" style="background-color: #cbd5e1;">الدرجة النهائية</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-form-tbody-boys">
+                            <!-- JS injects rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-signatures">
+                    <div style="text-align: center;">
+                        <div>مدرس المادة</div>
+                        <div style="margin-top: 5px;">
+                            <input type="text" id="admin-form-teacher-signature-boys" placeholder="...................." style="border:none; width:170px; font-family: inherit; font-weight: bold; text-align: center; font-size: inherit; background: transparent; outline: none;">
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div>مدير المعهد</div>
+                        <div style="margin-top: 5px;">م. علي ناجح عبد الزهرة</div>
+                    </div>
+                </div>
+                
+                <!-- شريط إدارة الحقول والصفحات والطباعة -->
+                <div class="admin-form-manage-bar no-print">
+                    <div class="admin-form-stats-badge">
+                        <span class="stats-icon"></span>
+                        <span>عدد الحقول: <strong id="admin-form-rows-count-boys" class="highlight-num">24</strong></span>
+                        <span class="stats-sep">|</span>
+                        <span>عدد الصفحات: <strong id="admin-form-pages-count-boys" class="highlight-num">صفحة واحدة (24 حقل)</strong></span>
+                    </div>
+                    <div class="admin-form-btns-group">
+                        <button type="button" class="admin-manage-btn btn-print-form" onclick="printAdminForm('boys')" title="طباعة الاستمارة كاملة">
+                            طباعة الاستمارة
+                        </button>
+                        <button type="button" class="admin-manage-btn btn-add-single-row" onclick="addAdminFormRow('admin-form-tbody-boys')" title="إضافة حقل واحد جديد">
+                            إضافة حقل (صف)
+                        </button>
+                        <button type="button" class="admin-manage-btn btn-add-full-page" onclick="addAdminFormPage('boys')" title="إضافة صفحة كاملة جديدة (24 حقل إضافي)">
+                            إضافة صفحة (24 حقل)
+                        </button>
+                        <button type="button" class="admin-manage-btn btn-add-custom-rows" onclick="addAdminFormCustomRows('boys')" title="تحديد عدد الحقول المطلوبة وإضافتها">
+                            إضافة عدد حقول...
+                        </button>
+                        <button type="button" class="admin-manage-btn btn-remove-last-row" onclick="removeLastAdminFormRow('boys')" title="حذف آخر حقل مضاف">
+                            حذف آخر حقل
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Sheet Section -->
+        <section id="master-sheet" class="master-sheet-section" style="display: none;">
+            <div class="master-toolbar no-print">
+                <div class="master-toolbar-actions">
+                    <button class="master-btn master-btn-save" onclick="saveMasterSheetData('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        <span>حفظ التغييرات</span>
+                    </button>
+                    <button class="master-btn master-btn-add" onclick="addMasterSheetRow('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                        <span>إضافة طالبة</span>
+                    </button>
+                    <button class="master-btn master-btn-delete-row" onclick="deleteMasterSheetRow('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="22" y1="11" x2="16" y2="11"></line>
+                        </svg>
+                        <span>حذف صف</span>
+                    </button>
+                    <button class="master-btn master-btn-sync" onclick="syncMasterSheetFromAdmin('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <polyline points="23 20 23 14 17 14"></polyline>
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                        </svg>
+                        <span>مزامنة من استمارة الإدارة</span>
+                    </button>
+                    <button class="master-btn master-btn-print" onclick="printMasterSheet('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                        <span>طباعة (قياس A3 بالعرض)</span>
+                    </button>
+                    <button class="master-btn master-btn-excel" onclick="exportMasterSheetToExcel('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="8" y1="13" x2="16" y2="17"></line>
+                            <line x1="16" y1="13" x2="8" y2="17"></line>
+                        </svg>
+                        <span>تصدير إكسل</span>
+                    </button>
+                    <button class="master-btn master-btn-clear" onclick="clearMasterSheetData('boys')">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                        <span>تفريغ الدرجات</span>
+                    </button>
+                    <button type="button" class="master-btn" onclick="window.copyStudentResultLink('boys', this)" title="نسخ رابط نتائج الطلبة المباشر لمشاركته" style="background: #0284c7; color: white;">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <span>نسخ رابط النتائج</span>
+                    </button>
+                    <a href="master-sheet-boys.html" target="_blank" class="master-btn" style="background: #0284c7; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="فتح صفحة الماستر شيت المستقلة لمعهد البنين">
+                        <svg class="master-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        <span>فتح في صفحة مستقلة ↗</span>
+                    </a>
+                </div>
+                <div class="master-toolbar-filters">
+                    <label> القسم:
+                        <select id="master-select-dept-boys" onchange="updateMasterHeader('boys', true)">
+                            <option value="الفنون التشكيلية" selected>الفنون التشكيلية</option>
+                            <option value="الخط والزخرفة">الخط والزخرفة</option>
+                            <option value="الفنون المسرحية">الفنون المسرحية</option>
+                        </select>
+                    </label>
+                    <label> الفرع:
+                        <select id="master-select-branch-boys" onchange="updateMasterHeader('boys')">
+                            <option value="فرع الرسم" selected>فرع الرسم</option>
+                            <option value="فرع النحت">فرع النحت</option>
+                            <option value="فرع الفخار">فرع الفخار</option>
+                            <option value="فرع الكرافيك">فرع الكرافيك</option>
+                            <option value="كافة الفروع / عام">كافة الفروع / عام</option>
+                        </select>
+                    </label>
+                    <label> المرحلة:
+                        <select id="master-select-stage-boys" onchange="switchMasterStage('boys', this.value)">
+                            <option value="الأولى" selected>المرحلة الأولى</option>
+                            <option value="الثانية">المرحلة الثانية</option>
+                            <option value="الثالثة">المرحلة الثالثة</option>
+                            <option value="الرابعة">المرحلة الرابعة</option>
+                            <option value="الخامسة">المرحلة الخامسة</option>
+                            <option value="all">كافة المراحل (5 استمارات)</option>
+                        </select>
+                    </label>
+                    <label> الدور:
+                        <select id="master-select-round-boys" onchange="updateMasterHeader('boys')">
+                            <option value="الدور الأول" selected>الدور الأول</option>
+                            <option value="الدور الثاني">الدور الثاني</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <!-- تبويبات التنقل السريع بين استمارات المراحل الخمس -->
+            <div class="master-stages-tabs" id="master-stages-tabs-boys">
+                <button type="button" class="master-stage-tab-btn active" data-stage="الأولى" onclick="switchMasterStage('boys', 'الأولى')">
+                     المرحلة الأولى
+                </button>
+                <button type="button" class="master-stage-tab-btn" data-stage="الثانية" onclick="switchMasterStage('boys', 'الثانية')">
+                     المرحلة الثانية
+                </button>
+                <button type="button" class="master-stage-tab-btn" data-stage="الثالثة" onclick="switchMasterStage('boys', 'الثالثة')">
+                     المرحلة الثالثة
+                </button>
+                <button type="button" class="master-stage-tab-btn" data-stage="الرابعة" onclick="switchMasterStage('boys', 'الرابعة')">
+                     المرحلة الرابعة
+                </button>
+                <button type="button" class="master-stage-tab-btn" data-stage="الخامسة" onclick="switchMasterStage('boys', 'الخامسة')">
+                     المرحلة الخامسة
+                </button>
+                <button type="button" class="master-stage-tab-btn master-stage-tab-all" data-stage="all" onclick="switchMasterStage('boys', 'all')">
+                     كافة المراحل (5 استمارات)
+                </button>
+            </div>
+
+            <div class="master-sheet-wrapper">
+                <div id="master-sheets-container-boys">
+                    <!-- يتم بناء استمارة كل مرحلة بالكامل بموادها الخاصة وحساباتها ديناميكياً بواسطة institute.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Schedule Section -->
+        <section id="schedule" class="schedule-section" style="display: none;">
+            <div class="schedule-header-wrap no-print">
+                <h2 class="section-title">الجدول الدراسي الأسبوعي</h2>
+                <p class="section-subtitle">جدول الحصص مقسم بحسب القسم والفرع والمرحلة بالاعتماد على جدول وتوزيع مدرسي المعهد</p>
+            </div>
+
+            <!-- Schedule Toolbar & Filters -->
+            <div class="schedule-toolbar no-print">
+                <div class="schedule-filters">
+                    <div class="schedule-filter-item">
+                        <label for="schedule-filter-dept-boys">القسم:</label>
+                        <select id="schedule-filter-dept-boys" onchange="onScheduleDeptChange('boys')">
+                            <option value="all" selected>كافة الأقسام</option>
+                            <option value="الفنون التشكيلية">الفنون التشكيلية</option>
+                            <option value="الخط والزخرفة">الخط والزخرفة</option>
+                        </select>
+                    </div>
+
+                    <div class="schedule-filter-item">
+                        <label for="schedule-filter-branch-boys">الفرع:</label>
+                        <select id="schedule-filter-branch-boys" onchange="renderSchedule('boys')">
+                            <option value="all" selected>كافة الفروع</option>
+                        </select>
+                    </div>
+
+                    <div class="schedule-filter-item">
+                        <label for="schedule-filter-stage-boys">المرحلة:</label>
+                        <select id="schedule-filter-stage-boys" onchange="onScheduleStageChange('boys')">
+                            <option value="all" selected>كافة المراحل</option>
+                            <option value="الأولى">المرحلة الأولى</option>
+                            <option value="الثانية">المرحلة الثانية</option>
+                            <option value="الثالثة">المرحلة الثالثة</option>
+                            <option value="الرابعة">المرحلة الرابعة</option>
+                            <option value="الخامسة">المرحلة الخامسة</option>
+                        </select>
+                    </div>
+
+                    <div class="schedule-filter-item">
+                        <label for="schedule-filter-teacher-boys">المدرس:</label>
+                        <select id="schedule-filter-teacher-boys" onchange="renderSchedule('boys')">
+                            <option value="all">كافة المدرسين</option>
+                        </select>
+                    </div>
+
+                    <div class="schedule-filter-item">
+                        <label for="schedule-filter-view-boys">طريقة العرض:</label>
+                        <select id="schedule-filter-view-boys" onchange="renderSchedule('boys')">
+                            <option value="grid" selected>شبكة الجدول الأسبوعي</option>
+                            <option value="list">قائمة الحصص التفصيلية</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="schedule-actions">
+                    <button type="button" class="btn-schedule-action btn-schedule-excel" onclick="exportScheduleToExcel('boys')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="8" y1="13" x2="16" y2="13"></line>
+                            <line x1="8" y1="17" x2="16" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <span>تصدير إلى Excel</span>
+                    </button>
+                    <button type="button" class="btn-schedule-action btn-schedule-print" onclick="printSchedule('boys')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                        <span>طباعة الجدول</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schedule Card Container -->
+            <div class="schedule-card" id="schedule-card-boys">
+                <div class="schedule-print-header">
+                    <div class="schedule-print-title">جمهورية العراق - وزارة التربية</div>
+                    <div class="schedule-print-subtitle">المديرية العامة لإعداد المعلمين والتدريب والتطوير التربوي</div>
+                    <div class="schedule-print-inst">معهد الفنون الجميلة للبنين</div>
+                    <h3 id="schedule-display-title-boys" class="schedule-main-heading">الجدول الدراسي الأسبوعي</h3>
+                    <div class="schedule-meta-badges" id="schedule-meta-badges-boys"></div>
+                </div>
+
+                <div id="schedule-content-container-boys" class="schedule-content-container">
+                    <!-- يتم توليد الجدول ديناميكياً هنا -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content" style="background:#050505; color:#a0aec0; text-align:center; padding:20px; margin-top:40px;">
+            <p>تصميم وبرمجة م.م صفاء هادي عبد العالي مدير قسم الاعداد والتدريب - تربية المثنى -جميع الحقوق محفوظة 2026 &copy;</p>
+        </div>
+    </footer>
+
+    <!-- نافذة تأمين وقفل الاستمارة برمز سري -->
+    <div id="subject-lock-modal" class="subject-lock-modal-overlay" style="display: none;">
+        <div class="subject-lock-modal-card" id="subject-lock-modal-card">
+            <div class="subject-lock-modal-header">
+                <div class="modal-icon-badge">
+                    
+                </div>
+                <h3>استمارة مؤمنة بالكامل</h3>
+                <p>يتطلب فتح هذه الاستمارة إدخال كود المادة السري الخاص بها</p>
+            </div>
+            <div class="subject-lock-modal-body">
+                <div class="subject-info-box">
+                    <div class="sub-title" id="lock-modal-subject-name">استمارة المادة</div>
+                    <div id="lock-modal-details" style="font-size: 0.88rem; color: #64748b;">المرحلة - القسم</div>
+                </div>
+                <div class="subject-lock-input-wrap">
+                    <label for="lock-modal-input"> كود المادة السري (المولد للمدرس):</label>
+                    <input type="text" id="lock-modal-input" placeholder="مثال: 43965L" maxlength="20" dir="ltr" autocomplete="off">
+                    <div class="subject-lock-error-msg" id="lock-modal-error"></div>
+                </div>
+            </div>
+            <div class="subject-lock-modal-actions">
+                <button type="button" class="btn-modal-unlock" id="lock-modal-submit-btn" onclick="submitSubjectUnlockModal()">
+                     فتح الاستمارة
+                </button>
+                <button type="button" class="btn-modal-cancel" onclick="closeSubjectUnlockModal()">
+                     إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="activity-tracker.js"></script>
+    <script src="institute.js?v=20261118_5"></script>
+</body>
+</html>

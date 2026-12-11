@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>بوابة حسابات المدرسين والمدرسات (يوزر نيم وباسوورد)</title>
+    <link rel="stylesheet" href="fonts.css?v=1.0">
+    <link rel="stylesheet" href="style.css?v=1.0">
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-family: 'ALAWI-3-8', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .gateway-header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 4px solid #f59e0b;
+        }
+        .gateway-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .gateway-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .gateway-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+        .institute-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .inst-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .inst-card:hover {
+            transform: translateY(-5px);
+        }
+        .inst-card-boys {
+            border-color: #0284c7;
+        }
+        .inst-card-boys:hover {
+            box-shadow: 0 15px 35px rgba(2, 132, 199, 0.18);
+        }
+        .inst-card-girls {
+            border-color: #002352;
+        }
+        .inst-card-girls:hover {
+            box-shadow: 0 15px 35px rgba(0, 35, 82, 0.18);
+        }
+        .inst-card-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        .inst-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+        }
+        .inst-card-boys h2 {
+            color: #0284c7;
+        }
+        .inst-card-girls h2 {
+            color: #002352;
+        }
+        .inst-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .btn-enter {
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            text-decoration: none;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-enter-boys {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+        }
+        .btn-enter-girls {
+            background: linear-gradient(135deg, #002352, #1e40af);
+        }
+        .btn-enter:hover {
+            filter: brightness(1.1);
+        }
+        .footer-nav {
+            text-align: center;
+            margin-top: 40px;
+            padding-bottom: 30px;
+        }
+        .footer-nav a {
+            color: #0284c7;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 15px;
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261210_1"></script>
+</head>
+<body>
+
+    <header class="gateway-header">
+        <h1>
+            بوابة حسابات المدرسين والمدرسات (يوزر نيم وباسوورد)
+        </h1>
+        <p>اختر المعهد للانتقال إلى صفحة توليد وإدارة بيانات الدخول الخاصة به</p>
+    </header>
+
+    <main class="gateway-container">
+        <div class="institute-cards-grid">
+            
+            <!-- كارت معهد البنين -->
+            <div class="inst-card inst-card-boys">
+                <div>
+                    <div class="inst-card-icon"></div>
+                    <h2>معهد الفنون الجميلة للبنين</h2>
+                    <p>
+                        صفحة إدارة وتوليد بيانات الدخول لمدرسي معهد البنين، إنشاء أسماء المستخدمين، كلمات المرور، طباعة الكشوفات وتصديرها بصيغة Excel (CSV).
+                    </p>
+                </div>
+                <a href="teachers-accounts-boys.html" class="btn-enter btn-enter-boys">
+                    دخول حسابات معهد البنين ⇦
+                </a>
+            </div>
+
+            <!-- كارت معهد البنات -->
+            <div class="inst-card inst-card-girls">
+                <div>
+                    <div class="inst-card-icon"></div>
+                    <h2>معهد الفنون الجميلة للبنات</h2>
+                    <p>
+                        صفحة إدارة وتوليد بيانات الدخول لمدرسات معهد البنات، إنشاء أسماء المستخدمين، كلمات المرور، طباعة الكشوفات وتصديرها بصيغة Excel (CSV).
+                    </p>
+                </div>
+                <a href="teachers-accounts-girls.html" class="btn-enter btn-enter-girls">
+                    دخول حسابات معهد البنات ⇦
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer-nav">
+            <a href="index.html">الصفحة الرئيسية</a>
+            <a href="dashboard.html">لوحة التحكم</a>
+            <a href="boys-institute.html">معهد البنين</a>
+            <a href="girls-institute.html">معهد البنات</a>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUserJson = localStorage.getItem('current_user');
+            if (!currentUserJson) {
+                alert('يجب تسجيل الدخول أولاً للوصول إلى هذه الصفحة.');
+                window.location.href = 'index.html';
+                return;
+            }
+            const u = JSON.parse(currentUserJson);
+            if (u.role === 'teacher') {
+                alert('عذراً، هذه الصفحة مخصصة لإدارة المعهد فقط. مصرح للمدرس بالدخول إلى استمارة الإدارة والجدول فقط.');
+                const instUrl = (u.institute === 'girls') ? 'girls-institute.html#admin-form' : 'boys-institute.html#admin-form';
+                window.location.href = instUrl;
+                return;
+            }
+            if (u.role === 'director') {
+                if (u.institute === 'girls') {
+                    window.location.replace('teachers-accounts-girls.html');
+                    return;
+                } else if (u.institute === 'boys') {
+                    window.location.replace('teachers-accounts-boys.html');
+                    return;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

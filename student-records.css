@@ -1,0 +1,928 @@
+/* ==========================================================================
+   سجل قيود الطلبة - معهد الفنون الجميلة
+   تصميم مخصص لقياس A3 أفقي (Landscape) مع خط Arial بحجم 12
+   ========================================================================== */
+
+/* استيراد الخط والتأكيد الصارم على Arial بحجم 12 */
+*, *::before, *::after {
+    box-sizing: border-box;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+}
+
+:root {
+    --primary-font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --base-font-size: 12pt;
+    --border-color: #000000;
+    --table-bg: #ffffff;
+    --header-bg: #f5f5f5;
+    --accent-bg: #eceff1;
+    --total-row-bg: #f5eedb;
+    --screen-bg: #4a5568;
+    --toolbar-bg: #1a202c;
+    --toolbar-color: #ffffff;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--screen-bg);
+    color: #000000;
+    font-size: var(--base-font-size);
+    font-family: var(--primary-font);
+    direction: rtl;
+    text-align: right;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* ==========================================================================
+   1. شريط الأدوات العلوي للشاشة (مخفي بالطباعة)
+   ========================================================================== */
+.no-print {
+    /* يُخفى عند الطباعة والتصدير */
+}
+
+.records-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.toolbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toolbar-brand img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+}
+
+.toolbar-title h1 {
+    margin: 0;
+    font-size: 14pt;
+    font-weight: bold;
+    color: #f8fafc;
+}
+
+.toolbar-title span {
+    font-size: 9.5pt;
+    color: #94a3b8;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 10.5pt;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-print {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-print:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.btn-pdf {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.btn-pdf:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+
+.btn-image {
+    background: #059669;
+    color: #ffffff;
+}
+
+.btn-image:hover {
+    background: #047857;
+    transform: translateY(-1px);
+}
+
+.btn-save {
+    background: #d97706;
+    color: #ffffff;
+}
+
+.btn-save:hover {
+    background: #b45309;
+    transform: translateY(-1px);
+}
+
+.btn-new {
+    background: #475569;
+    color: #ffffff;
+}
+
+.btn-new:hover {
+    background: #334155;
+}
+
+.btn-home {
+    background: #334155;
+    color: #f1f5f9;
+}
+
+.btn-home:hover {
+    background: #1e293b;
+}
+
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #334155;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #f1f5f9;
+    font-size: 10pt;
+}
+
+.zoom-btn {
+    background: #475569;
+    border: none;
+    color: #ffffff;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12pt;
+    line-height: 1;
+}
+
+.zoom-btn:hover {
+    background: #64748b;
+}
+
+/* شريط البحث المدمج */
+.search-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.search-bar-wrap input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 10.5pt;
+    width: 170px;
+}
+
+/* قائمة اختيار الطالب السريعة */
+.student-select-wrap {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 3px 8px;
+    border-radius: 6px;
+    gap: 6px;
+}
+
+.student-select-wrap select {
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 10pt;
+    font-weight: bold;
+    outline: none;
+    cursor: pointer;
+    max-width: 310px;
+}
+
+.student-select-wrap select optgroup {
+    background: #1e293b;
+    color: #38bdf8;
+    font-weight: bold;
+}
+
+.student-select-wrap select option {
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.header-input {
+    width: 62px !important;
+    display: inline-block !important;
+    font-weight: bold !important;
+    font-size: 9.5pt !important;
+    border-bottom: 1px dotted #555 !important;
+}
+
+/* ==========================================================================
+   2. حاوية صفحة A3 الرسمية
+   ========================================================================== */
+.a3-viewport-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px 10px;
+    overflow-x: auto;
+}
+
+/* ورقة A3 أفقي - القياس الدقيق 420mm × 297mm تملأ الصفحة بنسب احترافية متوازنة تماماً */
+.a3-sheet {
+    width: 420mm;
+    min-height: 297mm;
+    height: 297mm;
+    max-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    padding: 6.5mm 8mm 6.5mm 8mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* خط Arial لكافة النصوص في الورقة */
+.a3-sheet, 
+.a3-sheet table, 
+.a3-sheet th, 
+.a3-sheet td, 
+.a3-sheet input, 
+.a3-sheet span, 
+.a3-sheet p, 
+.a3-sheet div {
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+    font-size: 10.5pt;
+    line-height: 1.2;
+}
+
+/* ==========================================================================
+   3. الجداول والتنسيق المطابق للمستند الحكومي
+   ========================================================================== */
+table.sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin-bottom: 0;
+    table-layout: fixed;
+}
+
+table.sheet-table th,
+table.sheet-table td {
+    border: 1px solid var(--border-color);
+    padding: 1.5px 2px;
+    text-align: center;
+    vertical-align: middle;
+    color: #000000;
+    font-weight: normal;
+    background: #ffffff;
+    line-height: 1.2;
+}
+
+table.sheet-table td {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+table.sheet-table th {
+    font-weight: bold;
+    background-color: var(--table-bg);
+    white-space: normal;
+    word-break: normal;
+}
+
+/* خلايا الإدخال والتعديل المباشر */
+.cell-input, 
+.cell-textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    text-align: center;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+    font-size: 10pt;
+    color: #000000;
+    padding: 0;
+    margin: 0;
+}
+
+.cell-input:focus {
+    background-color: #fef9c3;
+}
+
+/* ==========================================================================
+   4. الترويسة العلوية وبيانات الطالب الأساسية
+   ========================================================================== */
+.top-section-container {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+/* مربع صورة الطالب على اليسار */
+.student-photo-box {
+    width: 36mm;
+    min-width: 36mm;
+    height: 42mm;
+    border: 1.5px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    background: #fafafa;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 2px;
+}
+
+.student-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.photo-placeholder {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #000000;
+    user-select: none;
+}
+
+.photo-subtext {
+    font-size: 8pt !important;
+    color: #555;
+    margin-top: 3px;
+}
+
+/* الترويسة والبيانات الشخصية */
+.top-data-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* الترويسة الإدارية */
+.admin-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5mm;
+    padding: 0 4px;
+}
+
+.ministry-title {
+    text-align: right;
+    line-height: 1.25;
+}
+
+.ministry-title .bold-title {
+    font-size: 12.5pt;
+    font-weight: bold;
+}
+
+.ministry-title .sub-title {
+    font-size: 11pt;
+    font-weight: normal;
+}
+
+.institute-reg-center {
+    display: flex;
+    gap: 35px;
+    align-items: center;
+}
+
+.reg-box-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+.reg-box-item input {
+    border: 1px solid #000000;
+    outline: none;
+    padding: 2px 6px;
+    font-size: 11pt;
+    font-weight: bold;
+    width: 130px;
+    text-align: center;
+}
+
+/* جدول بيانات الطالب التفصيلي (17 خانة) */
+.student-info-table {
+    margin-bottom: 0;
+}
+
+.student-info-table th {
+    font-size: 8.5pt;
+    padding: 2.5px 1px;
+    line-height: 1.15;
+    white-space: normal !important;
+    word-break: normal;
+    text-overflow: clip;
+    vertical-align: middle;
+}
+
+.student-info-table td {
+    height: 22px;
+    padding: 0 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+.info-cell-textarea {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 40px;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    text-align: center !important;
+    font-family: inherit;
+    font-size: 9pt;
+    font-weight: bold;
+    line-height: 1.2 !important;
+    resize: none !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    white-space: pre-wrap !important;
+    word-break: normal !important;
+    padding: 5px 1px !important;
+    color: #000000 !important;
+}
+
+.info-cell-textarea.single-line {
+    padding-top: 14px !important;
+}
+
+.info-cell-textarea.two-lines {
+    padding-top: 7px !important;
+}
+
+.info-cell-textarea.three-lines {
+    padding-top: 2px !important;
+}
+
+.vertical-info-cell {
+    writing-mode: vertical-rl !important;
+    transform: rotate(180deg) !important;
+    font-size: 8.5pt !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    height: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #000000 !important;
+}
+
+.sub-cell-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1px;
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 7.5pt;
+}
+
+.sub-cell-row span {
+    font-size: 7.5pt;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #111;
+    padding-left: 1px;
+}
+
+.sub-row-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 7.5pt !important;
+    font-weight: bold;
+    text-align: center;
+    height: 100%;
+    padding: 0 !important;
+    letter-spacing: -0.3px;
+}
+
+.sub-header-row th {
+    font-size: 8.5pt;
+    font-weight: normal;
+    background-color: #fafafa;
+}
+
+.vertical-th {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding: 2px 1px !important;
+    font-size: 8.5pt !important;
+    white-space: nowrap;
+    height: 42px;
+}
+
+/* ==========================================================================
+   5. جدول الدرجات والسنوات الدراسية (الجدول الرئيسي)
+   ========================================================================== */
+.grades-section-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 0;
+}
+
+/* جدول الدرجات */
+.main-grades-table {
+    flex: 1;
+}
+
+.main-grades-table th {
+    padding: 1.5px 1px;
+}
+
+.stage-th {
+    font-size: 9pt;
+    font-weight: bold;
+    height: 22px;
+    white-space: nowrap;
+    vertical-align: middle;
+    padding: 2px 2px !important;
+}
+
+.stage-th .header-input {
+    width: 40px !important;
+    height: 16px !important;
+    font-size: 8.5pt !important;
+    line-height: 1.1;
+    vertical-align: middle;
+}
+
+.year-th {
+    font-size: 8pt;
+    font-weight: bold;
+    height: 21px;
+    white-space: nowrap;
+    vertical-align: middle;
+    padding: 2px 2px !important;
+}
+
+.year-th .header-input,
+.year-th .year-input {
+    width: 54px !important;
+    height: 16px !important;
+    font-size: 7.2pt !important;
+    font-weight: bold !important;
+    line-height: 1.1;
+    vertical-align: middle;
+    direction: rtl;
+    unicode-bidi: embed;
+    letter-spacing: -0.2px;
+}
+
+.degree-th {
+    font-size: 9.5pt;
+    font-weight: bold;
+    height: 18px;
+}
+
+.sub-degree-th {
+    font-size: 8pt;
+    font-weight: normal;
+    height: 17px;
+}
+
+.subjects-col-header {
+    font-size: 10.5pt;
+    font-weight: bold;
+    background-color: var(--header-bg);
+    width: 115px;
+    min-width: 115px;
+}
+
+.subject-name-cell {
+    font-size: 9.5pt;
+    font-weight: bold;
+    text-align: right !important;
+    padding-right: 5px !important;
+    background-color: #fafafa;
+    white-space: nowrap;
+    height: 21.5px;
+}
+
+.subject-name-cell input {
+    font-size: 9.5pt !important;
+    font-weight: bold;
+}
+
+.grade-num-cell input {
+    font-size: 10pt;
+    font-weight: bold;
+    text-align: center;
+    height: 21.5px;
+}
+
+.grade-txt-cell {
+    padding: 0 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    height: 21.5px;
+}
+
+.grade-txt-cell input,
+.grade-txt-cell textarea,
+.grade-txt-cell .cell-textarea {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 20px;
+    max-height: 22px;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    text-align: center !important;
+    font-size: 7.2pt !important;
+    font-weight: bold !important;
+    line-height: 1.05 !important;
+    resize: none !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    white-space: pre !important;
+    word-break: normal !important;
+    padding: 0 !important;
+    color: #000000 !important;
+}
+
+.grade-txt-cell textarea.single-line,
+.grade-txt-cell .cell-textarea.single-line {
+    padding-top: 3px !important;
+}
+
+.grade-txt-cell textarea.two-lines,
+.grade-txt-cell .cell-textarea.two-lines {
+    padding-top: 0 !important;
+}
+
+/* الصفوف الختامية (المجموع، النتيجة، السلوك...) */
+.summary-row-title {
+    font-size: 9.5pt;
+    font-weight: bold;
+    background-color: var(--header-bg);
+    height: 20px;
+    padding: 0 4px !important;
+}
+
+.total-row td {
+    background-color: var(--total-row-bg) !important;
+    font-weight: bold;
+    height: 20px;
+}
+
+.total-cell-val {
+    font-size: 10pt;
+    font-weight: bold;
+    color: #000000;
+}
+
+.main-grades-table tfoot td {
+    height: 20px;
+    padding: 0 2px;
+}
+
+.main-grades-table tfoot input {
+    font-size: 9.5pt;
+    height: 100%;
+}
+
+/* مربع الملاحظات على اليسار */
+.notes-sidebar-box {
+    width: 36mm;
+    min-width: 36mm;
+    border: 1px solid var(--border-color);
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.notes-sidebar-box h4 {
+    margin: 0 0 6px 0;
+    text-align: center;
+    font-size: 10.5pt;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.notes-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 8.5pt !important;
+    line-height: 1.35;
+}
+
+.notes-list li {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.notes-list li span.num {
+    font-weight: bold;
+}
+
+/* ==========================================================================
+   6. جدول الوثائق الصادرة (الجدول السفلي)
+   ========================================================================== */
+.bottom-section-container {
+    width: 100%;
+}
+
+.documents-table {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.doc-main-header {
+    width: 40px;
+    min-width: 40px;
+    max-width: 44px;
+    padding: 2px !important;
+    background-color: var(--header-bg);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.doc-main-header-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 8.5pt !important;
+    font-weight: bold !important;
+    line-height: 1.2 !important;
+    color: #000000;
+    text-align: center;
+}
+
+.doc-main-header-text span {
+    display: block;
+    white-space: nowrap;
+}
+
+.doc-row-label {
+    font-size: 9.5pt;
+    font-weight: bold;
+    width: 90px;
+    background-color: #fafafa;
+    text-align: center;
+    white-space: nowrap;
+    padding: 0 4px !important;
+}
+
+.documents-table td {
+    height: 22px;
+    font-size: 9pt;
+    padding: 0 2px;
+}
+
+.documents-table input.doc-input {
+    font-size: 9pt;
+    height: 100%;
+}
+
+/* ==========================================================================
+   7. ضبط إعدادات الطباعة الدقيقة لقياس A3 Landscape لتملأ الصفحة بتوازن تام
+   ========================================================================== */
+@media print {
+    @page {
+        size: A3 landscape;
+        margin: 0;
+    }
+
+    html, body {
+        width: 420mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+    }
+
+    .no-print, 
+    .records-toolbar {
+        display: none !important;
+    }
+
+    .a3-viewport-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        width: 420mm !important;
+        height: 297mm !important;
+    }
+
+    .a3-sheet {
+        width: 420mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        box-shadow: none !important;
+        padding: 6.5mm 8mm 6.5mm 8mm !important;
+        margin: 0 !important;
+        border: none !important;
+        transform: none !important;
+        transform-origin: 0 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    /* إلغاء أي تأطير أو خلفية لحقول الإدخال */
+    .cell-input, 
+    .cell-textarea, 
+    input,
+    textarea {
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        color: #000000 !important;
+    }
+
+    .grade-txt-cell textarea,
+    .grade-txt-cell .cell-textarea {
+        font-size: 7.4pt !important;
+        line-height: 1.08 !important;
+    }
+
+    table.sheet-table th, 
+    table.sheet-table td {
+        border: 1px solid #000000 !important;
+    }
+
+    .notes-sidebar-box, 
+    .student-photo-box {
+        border: 1px solid #000000 !important;
+    }
+
+    .photo-subtext {
+        display: none !important;
+    }
+}
+

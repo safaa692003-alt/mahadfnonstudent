@@ -500,6 +500,51 @@
             cleanBranch === 'فرع الفخار';
     }
 
+    function isStage1PlasticArtsBoys(inst, dept, stage) {
+        const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
+        const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
+        return inst === 'boys' &&
+            cleanDept === 'الفنون التشكيلية' &&
+            (cleanStage === 'الأولى' || cleanStage === 'الأول');
+    }
+
+    const STAGE1_PLASTIC_ARTS_BOYS_STUDENTS = [
+        "جعفر على فهد فرهود",
+        "كرار علاء هاشم عبد",
+        "مصطفى جمال سعد طشاش",
+        "عبد الحي ميثاق سكران",
+        "حيدر منصور حيدر منصور",
+        "علي حيدر ذياب سوادي",
+        "حسين محمد عامر اسماعيل",
+        "علي كريم طارش دحل",
+        "علي جميل رهل ظفير",
+        "حسين سهيل راشد حسين",
+        "رضا حيدر خلاوي محمد",
+        "العباس رافد طه",
+        "علي احمد باقر",
+        "مصطفى فاهم عليوي"
+    ];
+
+    function isStage1TheaterBoys(inst, dept, stage) {
+        const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
+        const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
+        return inst === 'boys' &&
+            cleanDept === 'الفنون المسرحية' &&
+            (cleanStage === 'الأولى' || cleanStage === 'الأول');
+    }
+
+    const STAGE1_THEATER_BOYS_STUDENTS = [
+        "علي فاضل حمد مكوار",
+        "حسين كريم زغير بجاي",
+        "عبد الله حيدر حميد جبار",
+        "سجاد حامد كوزان جبار",
+        "محمد حيدر عبد الواحد حمد",
+        "جعفر محمد عطشان سلمان",
+        "سيف حيدر سوران عبد الحسن",
+        "علي فارس عبد الحسين حنوف",
+        "علي محمد داخل منصور"
+    ];
+
     // القائمة الرسمية المعتمدة لطالبات المرحلة الأولى - قسم الفنون التشكيلية (معهد البنات)
     const STAGE1_PLASTIC_ARTS_GIRLS_STUDENTS = [
         "اسراء عمار محمد",
@@ -659,6 +704,8 @@
             }
         } catch (e) { }
 
+        if (isStage1PlasticArtsBoys(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_BOYS_STUDENTS;
+        if (isStage1TheaterBoys(inst, dept, stage)) return STAGE1_THEATER_BOYS_STUDENTS;
         if (isStage1PlasticArtsGirls(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_GIRLS_STUDENTS;
         if (isStage2PlasticArtsBoys(inst, dept, stage)) return STAGE2_PLASTIC_ARTS_BOYS_STUDENTS;
         if (isStage2TheaterBoys(inst, dept, stage)) return STAGE2_THEATER_BOYS_STUDENTS;
@@ -1442,7 +1489,7 @@
             if (found && found.regNum) {
                 return found.regNum;
             }
-        } catch (e) {}
+        } catch (e) { }
 
         return cleanCurrent;
     }
@@ -1491,7 +1538,7 @@
                     branch: item.branch || branch || 'عام'
                 });
             });
-        } catch (e) {}
+        } catch (e) { }
         return results;
     }
 
@@ -1964,7 +2011,7 @@
         calculateMasterSummary(stage, subjects);
     }
 
-    window.switchStandaloneMasterGeneralStageList = function(targetDept) {
+    window.switchStandaloneMasterGeneralStageList = function (targetDept) {
         const deptEl = document.getElementById('master-select-dept');
         if (deptEl) {
             deptEl.value = targetDept;

@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 currentUserJson = decodeURIComponent(cookieMatch[1]);
                 localStorage.setItem('current_user', currentUserJson);
-            } catch (e) {}
+            } catch (e) { }
         }
     }
     if (!currentUserJson) {
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const currentUser = JSON.parse(currentUserJson);
     const isTeacher = (currentUser.role === 'teacher');
-    
+
     // Check access
     if (currentUser.role !== 'admin') {
         if (currentUser.institute !== 'both' && currentUser.institute !== instituteType) {
@@ -661,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         t.assignments.forEach(a => { if (a && a.code) existingCodes.add(a.code); });
                     }
                 });
-            } catch (e) {}
+            } catch (e) { }
         });
 
         const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -845,7 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // فحص وتدقيق وتلوين تعارضات الجدول لحظياً باللون الأحمر وإبقاء أول مدرس
     // ==========================================================================
-    window.validateTeacherScheduleConflict = function(groupIndex, inst) {
+    window.validateTeacherScheduleConflict = function (groupIndex, inst) {
         if (!inst) inst = (typeof instituteType !== 'undefined' ? instituteType : 'boys');
         const dayEl = document.getElementById(`teacher-day-${groupIndex}`);
         const timeEl = document.getElementById(`teacher-time-${groupIndex}`);
@@ -1158,7 +1158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.clearAllTeacherConflicts = function() {
+    window.clearAllTeacherConflicts = function () {
         [1, 2, 3].forEach(i => {
             const dayEl = document.getElementById(`teacher-day-${i}`);
             const timeEl = document.getElementById(`teacher-time-${i}`);
@@ -1182,7 +1182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // التمرير السريع لقسم وبطاقة الجدول الدراسي
-    window.scrollToScheduleTable = function(inst = instituteType) {
+    window.scrollToScheduleTable = function (inst = instituteType) {
         const scheduleNav = document.querySelector('.institute-nav a[href="#schedule"]');
         if (scheduleNav) {
             scheduleNav.click();
@@ -1200,7 +1200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // إضافة سريعة ومباشرة للمادة والمدرس إلى الجدول عند اختيار توقيت متاح وغير متعارض
-    window.quickSaveTeacherToSchedule = function(groupIndex = 1) {
+    window.quickSaveTeacherToSchedule = function (groupIndex = 1) {
         const nameInput = document.getElementById('teacher-name');
         const teacherName = (nameInput?.value || '').trim();
         if (!teacherName) {
@@ -1386,7 +1386,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // أدوات نسخ كود المادة والتنبيهات
-    window.showCodeToast = function(msg) {
+    window.showCodeToast = function (msg) {
         let toast = document.getElementById('code-copy-toast');
         if (!toast) {
             toast = document.createElement('div');
@@ -1422,7 +1422,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.removeChild(ta);
     }
 
-    window.copyCodeToClipboard = function(code, btnEl) {
+    window.copyCodeToClipboard = function (code, btnEl) {
         if (!code) return;
         const cleanCode = String(code).replace(/[^a-zA-Z0-9]/g, '').trim().toUpperCase();
         if (!cleanCode) return;
@@ -1451,11 +1451,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // نسخ رابط الاستعلام المستقل لنتائج الطلبة
-    window.copyStudentResultLink = function(inst, btnEl) {
+    window.copyStudentResultLink = function (inst, btnEl) {
         const isGirls = (inst === 'girls');
         const fileName = isGirls ? 'student-result-girls.html' : 'student-result.html';
         const instLabel = isGirls ? 'معهد البنات' : 'معهد البنين';
-        
+
         let fullUrl = fileName;
         try {
             const loc = window.location;
@@ -1723,13 +1723,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof clearAllTeacherConflicts === 'function') {
             clearAllTeacherConflicts();
         }
-        
+
         const saveBtn = document.getElementById('save-teacher-btn');
         if (saveBtn) {
             saveBtn.innerHTML = '<i class="fas fa-save"></i> حفظ المدرس';
             saveBtn.style.background = '';
         }
-        
+
         const cancelBtn = document.getElementById('cancel-edit-btn');
         if (cancelBtn) cancelBtn.style.display = 'none';
 
@@ -1903,7 +1903,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             localStorage.setItem(`teachers_${instituteType}`, JSON.stringify(teachers));
             syncTeacherAccountToUsersDb(teacherData, instituteType, oldUsername);
-            
+
             const savedSubject = assignments[0].subject || 'المادة';
             const savedDay = assignments[0].day || '';
             const savedTime = assignments[0].time || '';
@@ -1913,7 +1913,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const scheduleStageFilter = document.getElementById(`schedule-filter-stage-${instituteType}`);
             const scheduleBranchFilter = document.getElementById(`schedule-filter-branch-${instituteType}`);
             const scheduleTeacherFilter = document.getElementById(`schedule-filter-teacher-${instituteType}`);
-            
+
             if (scheduleDeptFilter) scheduleDeptFilter.value = 'all';
             if (scheduleStageFilter) scheduleStageFilter.value = 'all';
             if (scheduleBranchFilter) scheduleBranchFilter.value = 'all';
@@ -1943,7 +1943,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let teachers = JSON.parse(localStorage.getItem(`teachers_${instituteType}`)) || [];
         const teacher = teachers[index];
         if (!teacher) return;
-        
+
         const addSec = document.getElementById('add-teacher-section');
         if (addSec) {
             addSec.style.display = 'block';
@@ -1958,7 +1958,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('teacher-name').value = teacher.name || '';
         document.getElementById('teacher-gen-spec').value = teacher.genSpec || '';
         document.getElementById('teacher-exact-spec').value = teacher.exactSpec || '';
-        
+
         // Reset 3 groups first
         [1, 2, 3].forEach(i => {
             const d = document.getElementById(`teacher-dept-${i}`);
@@ -2008,16 +2008,16 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('teacher-phone').value = teacher.phone || '';
 
         document.getElementById('edit-teacher-id').value = index;
-        
+
         const saveBtn = document.getElementById('save-teacher-btn');
         if (saveBtn) {
             saveBtn.innerHTML = '<i class="fas fa-check"></i> تحديث وحفظ التعديلات';
             saveBtn.style.background = '#0284c7';
         }
-        
+
         const cancelBtn = document.getElementById('cancel-edit-btn');
         if (cancelBtn) cancelBtn.style.display = 'inline-block';
-        
+
         if (addSec) {
             addSec.scrollIntoView({ behavior: 'smooth' });
         }
@@ -2062,7 +2062,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const clone = table.cloneNode(true);
             clone.querySelectorAll('th.actions-column, td.actions-cell').forEach(el => el.remove());
 
-            const wb = XLSX.utils.table_to_book(clone, {sheet: "مدرسي المعهد"});
+            const wb = XLSX.utils.table_to_book(clone, { sheet: "مدرسي المعهد" });
             XLSX.writeFile(wb, `teachers_${instituteType}.xlsx`);
         });
     }
@@ -2092,12 +2092,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const blob = new Blob(['\ufeff', html], {
                 type: 'application/msword'
             });
-            
+
             const url = URL.createObjectURL(blob);
             const downloadLink = document.createElement("a");
             downloadLink.href = url;
             downloadLink.download = `teachers_${instituteType}.doc`;
-            
+
             document.body.appendChild(downloadLink);
             downloadLink.click();
             document.body.removeChild(downloadLink);
@@ -2109,14 +2109,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnPdf) {
         btnPdf.addEventListener('click', () => {
             const originalTable = document.getElementById('teachers-table');
-            
+
             // Create a temporary container specifically for PDF generation
             const tempDiv = document.createElement('div');
             tempDiv.style.padding = '20px';
             tempDiv.style.background = 'white';
             tempDiv.style.direction = 'rtl';
             tempDiv.style.width = '1000px'; // Set a fixed width to ensure table fits before scaling
-            
+
             // Add Title
             const title = document.createElement('h2');
             title.innerText = 'سجل مدرسي المعهد';
@@ -2126,7 +2126,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title.style.fontFamily = "Arial, sans-serif";
             title.style.fontWeight = "bold";
             tempDiv.appendChild(title);
-            
+
             // Clone table and remove actions column
             const clone = originalTable.cloneNode(true);
             clone.querySelectorAll('th.actions-column, td.actions-cell').forEach(el => el.remove());
@@ -2136,7 +2136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clone.style.borderCollapse = 'collapse';
             clone.style.fontFamily = "Arial, sans-serif";
             clone.style.fontWeight = "bold";
-            
+
             clone.querySelectorAll('th').forEach(th => {
                 th.style.background = '#f4f6f9';
                 th.style.color = '#002352';
@@ -2144,15 +2144,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 th.style.border = '1px solid #e0e6ed';
                 th.style.textAlign = 'right';
             });
-            
+
             clone.querySelectorAll('td').forEach(td => {
                 td.style.padding = '12px';
                 td.style.border = '1px solid #e0e6ed';
                 td.style.textAlign = 'right';
             });
-            
+
             tempDiv.appendChild(clone);
-            
+
             // Append off-screen so html2canvas can render it
             tempDiv.style.position = 'absolute';
             tempDiv.style.top = '-9999px';
@@ -2160,11 +2160,11 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(tempDiv);
 
             const opt = {
-              margin:       10,
-              filename:     `teachers_${instituteType}.pdf`,
-              image:        { type: 'jpeg', quality: 0.98 },
-              html2canvas:  { scale: 2, useCORS: true, windowWidth: 1200 },
-              jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                margin: 10,
+                filename: `teachers_${instituteType}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, windowWidth: 1200 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
             };
 
             html2pdf().set(opt).from(tempDiv).save().then(() => {
@@ -2227,7 +2227,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function syncTeacherAccountToUsersDb(teacher, inst, oldUsername) {
         if (!teacher.username || !teacher.password) return;
         let users = JSON.parse(localStorage.getItem('users_db') || '[]');
-        
+
         let existingUser = null;
         if (oldUsername) {
             existingUser = users.find(u => u.username === oldUsername);
@@ -2281,7 +2281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.addEventListener('click', () => {
             // Find parent branch tabs container to isolate scope
             const parentDept = tab.closest('.tab-content');
-            
+
             // Remove active from all branch tabs in this dept
             parentDept.querySelectorAll('.branch-btn').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
@@ -2301,7 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const mainSections = document.querySelectorAll('main > section');
 
-    window.navigateToSection = function(targetId) {
+    window.navigateToSection = function (targetId) {
         if (!targetId || targetId === '#' || !targetId.startsWith('#')) return;
 
         // Security check for teacher role: ONLY #admin-form and #schedule are allowed
@@ -2313,7 +2313,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let targetSection = null;
         try {
             targetSection = document.querySelector(targetId);
-        } catch(e) {
+        } catch (e) {
             console.warn('Invalid section target:', targetId);
         }
 
@@ -2346,14 +2346,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 history.pushState(null, null, targetId);
-            } catch(e) {}
+            } catch (e) { }
         }
     };
 
     if (sidebarLinks.length > 0 && mainSections.length > 0) {
         // Hide all sections initially
         mainSections.forEach(sec => sec.style.display = 'none');
-        
+
         // Determine default active section based on hash or role
         let initialHash = window.location.hash;
         if (isTeacher) {
@@ -2651,9 +2651,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
         const cleanBranch = (branch || '').trim();
         return inst === 'boys' &&
-               cleanDept === 'الفنون التشكيلية' &&
-               cleanStage === 'الثالثة' &&
-               (!cleanBranch || cleanBranch === 'فرع الرسم');
+            cleanDept === 'الفنون التشكيلية' &&
+            cleanStage === 'الثالثة' &&
+            (!cleanBranch || cleanBranch === 'فرع الرسم');
     }
 
     function isStage3GraphicPlasticArtsBoys(inst, dept, stage, branch = '') {
@@ -2661,9 +2661,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
         const cleanBranch = (branch || '').trim();
         return inst === 'boys' &&
-               cleanDept === 'الفنون التشكيلية' &&
-               cleanStage === 'الثالثة' &&
-               cleanBranch === 'فرع الكرافيك';
+            cleanDept === 'الفنون التشكيلية' &&
+            cleanStage === 'الثالثة' &&
+            cleanBranch === 'فرع الكرافيك';
     }
 
     function isStage3SculpturePlasticArtsBoys(inst, dept, stage, branch = '') {
@@ -2671,9 +2671,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
         const cleanBranch = (branch || '').trim();
         return inst === 'boys' &&
-               cleanDept === 'الفنون التشكيلية' &&
-               cleanStage === 'الثالثة' &&
-               cleanBranch === 'فرع النحت';
+            cleanDept === 'الفنون التشكيلية' &&
+            cleanStage === 'الثالثة' &&
+            cleanBranch === 'فرع النحت';
     }
 
     function isStage3PotteryPlasticArtsBoys(inst, dept, stage, branch = '') {
@@ -2681,10 +2681,55 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
         const cleanBranch = (branch || '').trim();
         return inst === 'boys' &&
-               cleanDept === 'الفنون التشكيلية' &&
-               cleanStage === 'الثالثة' &&
-               cleanBranch === 'فرع الفخار';
+            cleanDept === 'الفنون التشكيلية' &&
+            cleanStage === 'الثالثة' &&
+            cleanBranch === 'فرع الفخار';
     }
+
+    function isStage1PlasticArtsBoys(inst, dept, stage) {
+        const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
+        const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
+        return inst === 'boys' &&
+            cleanDept === 'الفنون التشكيلية' &&
+            (cleanStage === 'الأولى' || cleanStage === 'الأول');
+    }
+
+    const STAGE1_PLASTIC_ARTS_BOYS_STUDENTS = [
+        "جعفر على فهد فرهود",
+        "كرار علاء هاشم عبد",
+        "مصطفى جمال سعد طشاش",
+        "عبد الحي ميثاق سكران",
+        "حيدر منصور حيدر منصور",
+        "علي حيدر ذياب سوادي",
+        "حسين محمد عامر اسماعيل",
+        "علي كريم طارش دحل",
+        "علي جميل رهل ظفير",
+        "حسين سهيل راشد حسين",
+        "رضا حيدر خلاوي محمد",
+        "العباس رافد طه",
+        "علي احمد باقر",
+        "مصطفى فاهم عليوي"
+    ];
+
+    function isStage1TheaterBoys(inst, dept, stage) {
+        const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
+        const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
+        return inst === 'boys' &&
+            cleanDept === 'الفنون المسرحية' &&
+            (cleanStage === 'الأولى' || cleanStage === 'الأول');
+    }
+
+    const STAGE1_THEATER_BOYS_STUDENTS = [
+        "علي فاضل حمد مكوار",
+        "حسين كريم زغير بجاي",
+        "عبد الله حيدر حميد جبار",
+        "سجاد حامد كوزان جبار",
+        "محمد حيدر عبد الواحد حمد",
+        "جعفر محمد عطشان سلمان",
+        "سيف حيدر سوران عبد الحسن",
+        "علي فارس عبد الحسين حنوف",
+        "علي محمد داخل منصور"
+    ];
 
     // القائمة الرسمية المعتمدة لطالبات المرحلة الأولى - قسم الفنون التشكيلية (معهد البنات)
     const STAGE1_PLASTIC_ARTS_GIRLS_STUDENTS = [
@@ -2785,8 +2830,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
         const cleanStage = (stage || '').replace(/^المرحلة\s+/, '').trim();
         return inst === 'boys' &&
-               (cleanDept === 'الخط والزخرفة' || cleanDept === 'الخط العربي والزخرفة') &&
-               cleanStage === 'الثالثة';
+            (cleanDept === 'الخط والزخرفة' || cleanDept === 'الخط العربي والزخرفة') &&
+            cleanStage === 'الثالثة';
     }
 
     function getRosterSlotId(dept, stage, branch = '') {
@@ -2843,8 +2888,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return list;
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
 
+        if (isStage1PlasticArtsBoys(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_BOYS_STUDENTS;
+        if (isStage1TheaterBoys(inst, dept, stage)) return STAGE1_THEATER_BOYS_STUDENTS;
         if (isStage1PlasticArtsGirls(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_GIRLS_STUDENTS;
         if (isStage2PlasticArtsBoys(inst, dept, stage)) return STAGE2_PLASTIC_ARTS_BOYS_STUDENTS;
         if (isStage2TheaterBoys(inst, dept, stage)) return STAGE2_THEATER_BOYS_STUDENTS;
@@ -3495,7 +3542,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Lock Admin Form
-    window.lockAdminForm = function(inst, showAlert = true) {
+    window.lockAdminForm = function (inst, showAlert = true) {
         const targetSuffix = inst || instituteSuffix;
         const formCard = document.getElementById(`admin-form-card-${targetSuffix}`);
         const lockedCard = document.getElementById(`admin-form-locked-${targetSuffix}`);
@@ -3525,7 +3572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Request Unlock for a specific subject (Open modal dialog)
-    window.requestUnlockSubject = function(subjectName) {
+    window.requestUnlockSubject = function (subjectName) {
         targetSubjectForUnlock = subjectName;
 
         const modal = document.getElementById('subject-lock-modal');
@@ -3556,13 +3603,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.closeSubjectUnlockModal = function() {
+    window.closeSubjectUnlockModal = function () {
         const modal = document.getElementById('subject-lock-modal');
         if (modal) modal.style.display = 'none';
         targetSubjectForUnlock = "";
     };
 
-    window.submitSubjectUnlockModal = function() {
+    window.submitSubjectUnlockModal = function () {
         const inputEl = document.getElementById('lock-modal-input');
         const errorEl = document.getElementById('lock-modal-error');
         const cardEl = document.getElementById('subject-lock-modal-card');
@@ -3656,7 +3703,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Unlock Admin Form with code from the locked card
-    window.unlockFormWithCode = function(inst) {
+    window.unlockFormWithCode = function (inst) {
         const targetSuffix = inst || instituteSuffix;
         const input = document.getElementById(`locked-code-input-${targetSuffix}`);
         if (!input) return;
@@ -3670,7 +3717,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Switch to teachers section
-    window.switchToTeachersSection = function() {
+    window.switchToTeachersSection = function () {
         if (isTeacher) {
             alert('عذراً، قسم إدارة المدرسين مخصص لإدارة المعهد فقط.');
             return;
@@ -3693,7 +3740,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Open Admin Form for specific subject and teacher (Unlocks and shows the form)
-    window.openAdminFormForSubject = function(dept, stage, subject, teacherName = '', code = '', branch = '') {
+    window.openAdminFormForSubject = function (dept, stage, subject, teacherName = '', code = '', branch = '') {
         if (!dept || !stage || !subject) return;
 
         let cleanDept = dept.startsWith('قسم ') ? dept.replace('قسم ', '').trim() : dept.trim();
@@ -3778,7 +3825,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Open Admin Form directly by Code
-    window.openAdminFormByCode = function(code, explicitTeacherName = '') {
+    window.openAdminFormByCode = function (code, explicitTeacherName = '') {
         if (!code) return;
         const cleanCode = String(code).replace(/[^a-zA-Z0-9]/g, '').trim().toUpperCase();
 
@@ -3834,7 +3881,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.handleQuickCodeSearch = function(inst) {
+    window.handleQuickCodeSearch = function (inst) {
         const input = document.getElementById(`quick-code-search-${inst}`);
         if (!input) return;
         const code = (input.value || '').replace(/[^a-zA-Z0-9]/g, '').trim().toUpperCase();
@@ -3849,7 +3896,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderDeptPills() {
         if (!deptListEl) return;
         deptListEl.innerHTML = '';
-        const allowedDepts = isGirls 
+        const allowedDepts = isGirls
             ? ["الفنون التشكيلية", "الخط والزخرفة"]
             : ["الفنون التشكيلية", "الخط والزخرفة", "الفنون المسرحية"];
 
@@ -3884,7 +3931,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    window.switchBoysStage1And2RosterList = function(targetDept) {
+    window.switchBoysStage1And2RosterList = function (targetDept) {
         if (instituteSuffix !== 'boys' || (activeStage !== 'الأولى' && activeStage !== 'الثانية')) return;
         activeDept = (targetDept === 'الفنون المسرحية') ? 'الفنون المسرحية' : 'الفنون التشكيلية';
         activeBranch = getBoysGeneralStageListLabel(activeStage, activeDept);
@@ -4213,12 +4260,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let activeAdminFormPage = 1;
 
-    window.setAdminFormListPage = function(page, inst) {
+    window.setAdminFormListPage = function (page, inst) {
         activeAdminFormPage = page;
         window.updateAdminFormCounts(inst || instituteSuffix);
     };
 
-    window.updateAdminFormCounts = function(inst) {
+    window.updateAdminFormCounts = function (inst) {
         const suffix = inst || instituteSuffix;
         const tbody = document.getElementById(`admin-form-tbody-${suffix}`);
         const rowsCountEl = document.getElementById(`admin-form-rows-count-${suffix}`);
@@ -4285,7 +4332,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.clearCurrentAdminForm = function() {
+    window.clearCurrentAdminForm = function () {
         if (confirm(`هل أنت متأكد من تفريغ درجات (${activeSubject}) للمرحلة ${activeStage}؟`)) {
             localStorage.removeItem(getStorageKey());
             loadAdminFormMarks();
@@ -4300,7 +4347,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.addAdminFormRow = function(targetTbodyId) {
+    window.addAdminFormRow = function (targetTbodyId) {
         const tbody = typeof targetTbodyId === 'string' && document.getElementById(targetTbodyId)
             ? document.getElementById(targetTbodyId)
             : document.getElementById(adminTbodyId);
@@ -4317,7 +4364,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.addAdminFormPage = function(instOrTarget) {
+    window.addAdminFormPage = function (instOrTarget) {
         const suffix = (typeof instOrTarget === 'string' && instOrTarget.includes('boys')) ? 'boys' : 'girls';
         const rowsPerPage = (suffix === 'girls') ? 25 : 24;
         const tbody = document.getElementById(`admin-form-tbody-${suffix}`) || document.getElementById(adminTbodyId);
@@ -4338,7 +4385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.addAdminFormCustomRows = function(instOrTarget) {
+    window.addAdminFormCustomRows = function (instOrTarget) {
         const suffix = (typeof instOrTarget === 'string' && instOrTarget.includes('boys')) ? 'boys' : 'girls';
         const tbody = document.getElementById(`admin-form-tbody-${suffix}`) || document.getElementById(adminTbodyId);
         if (!tbody) return;
@@ -4366,7 +4413,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.removeLastAdminFormRow = function(instOrTarget) {
+    window.removeLastAdminFormRow = function (instOrTarget) {
         const suffix = (typeof instOrTarget === 'string' && instOrTarget.includes('boys')) ? 'boys' : 'girls';
         const tbody = document.getElementById(`admin-form-tbody-${suffix}`) || document.getElementById(adminTbodyId);
         if (!tbody || tbody.children.length === 0) return;
@@ -4409,7 +4456,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <td class="col-grade" style="background-color: #e2e8f0;"><input type="number" class="calc-input make-up" value="${data.makeUp || ''}"></td>
             <td class="col-grade calc-result final-makeup" style="font-weight: bold; background-color: #cbd5e1;"></td>
         `;
-        
+
         const inputs = tr.querySelectorAll('input');
         inputs.forEach(input => {
             input.addEventListener('input', () => {
@@ -4452,31 +4499,31 @@ document.addEventListener('DOMContentLoaded', () => {
         const f1Str = f1Input ? f1Input.value.trim() : '';
         const h1Str = h1Input ? h1Input.value.trim() : '';
         const f2Str = f2Input ? f2Input.value.trim() : '';
-        
+
         const f1 = parseFloat(f1Str) || 0;
         const h1 = parseFloat(h1Str) || 0;
         const f2 = parseFloat(f2Str) || 0;
-        
+
         const finalExamStr = finalExamInput ? finalExamInput.value.trim() : '';
         const finalExam = parseFloat(finalExamStr) || 0;
-        
+
         const makeUpStr = makeUpInput ? makeUpInput.value.trim() : '';
         const makeUp = parseFloat(makeUpStr);
-        
+
         // درجة السعي السنوي = (الفصل الاول + نصف السنة + الفصل الثاني )/3
         const hasSaeiInput = f1Str !== '' || h1Str !== '' || f2Str !== '';
         const saei = Math.round((f1 + h1 + f2) / 3);
         if (saeiCell) {
             saeiCell.textContent = hasSaeiInput ? saei : '';
         }
-        
+
         // الدرجة النهائية = (السعي السنوي + درجة الامتحان النهائي )/2
         const hasFinalInput = hasSaeiInput || finalExamStr !== '';
         const finalGrade = Math.round((saei + finalExam) / 2);
         if (finalGradeCell) {
             finalGradeCell.textContent = hasFinalInput ? finalGrade : '';
         }
-        
+
         // الدرجة النهائية =(السعي السنوي + درجة الاكمال )/2
         let finalMakeupVal = '';
         if (makeUpStr !== '' && !isNaN(makeUp)) {
@@ -4518,7 +4565,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Sync department select options if needed
         const currentOptions = Array.from(deptEl.options).map(o => o.value);
-        const optionsNeedUpdate = allowedDepts.length !== currentOptions.length || 
+        const optionsNeedUpdate = allowedDepts.length !== currentOptions.length ||
             !allowedDepts.every(d => currentOptions.includes(d));
         if (optionsNeedUpdate) {
             const selVal = deptEl.value;
@@ -4624,7 +4671,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return `master_sheet_${inst}_${dept}_${stage}_${round}`;
     }
 
-    window.switchMasterGeneralStageList = function(inst, targetDept) {
+    window.switchMasterGeneralStageList = function (inst, targetDept) {
         const deptEl = document.getElementById(`master-select-dept-${inst}`);
         if (deptEl) {
             deptEl.value = targetDept;
@@ -4632,7 +4679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateMasterHeader(inst, true);
     };
 
-    window.buildAllMasterSheets = function(inst) {
+    window.buildAllMasterSheets = function (inst) {
         const container = document.getElementById(`master-sheets-container-${inst}`);
         if (!container) return;
 
@@ -4906,7 +4953,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const indexList = JSON.parse(localStorage.getItem('all_student_records_index') || '[]');
             const found = indexList.find(item => item && String(item.name || '').replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim() === normName);
             if (found && found.regNum) return found.regNum;
-        } catch (e) {}
+        } catch (e) { }
 
         return cleanCurrent;
     }
@@ -5218,7 +5265,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (!fallbackWithNames && parsed.some(r => r && (r.stuid || r.name))) {
                     fallbackWithNames = parsed;
                 }
-            } catch (e) {}
+            } catch (e) { }
         };
 
         for (const k of candidateKeys) {
@@ -5454,7 +5501,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // مزامنة أرقام الطلاب وأسمائهم ودرجات جميع المواد من استمارة الإدارة إلى الماستر شيت
-    window.syncMasterSheetFromAdmin = function(inst, targetStage = null, silent = false, forcedDept = null, forcedBranch = null, forcedSubject = null) {
+    window.syncMasterSheetFromAdmin = function (inst, targetStage = null, silent = false, forcedDept = null, forcedBranch = null, forcedSubject = null) {
         const dept = forcedDept || document.getElementById(`master-select-dept-${inst}`)?.value || 'الفنون التشكيلية';
         let branch = forcedBranch !== null ? forcedBranch : (document.getElementById(`master-select-branch-${inst}`)?.value || '');
         if (!branch || branch === 'undefined') branch = 'كافة الفروع / عام';
@@ -5619,7 +5666,7 @@ document.addEventListener('DOMContentLoaded', () => {
         calculateMasterSummaryForStage(inst, stage, subjects);
     }
 
-    window.switchMasterStage = function(inst, stage) {
+    window.switchMasterStage = function (inst, stage) {
         activeMasterStage[inst] = stage;
 
         const select = document.getElementById(`master-select-stage-${inst}`);
@@ -5647,7 +5694,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    window.updateMasterHeader = function(inst, deptChanged = false) {
+    window.updateMasterHeader = function (inst, deptChanged = false) {
         if (deptChanged) {
             updateMasterBranches(inst);
         }
@@ -5668,7 +5715,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'الأولى';
     }
 
-    window.addMasterSheetRow = function(inst) {
+    window.addMasterSheetRow = function (inst) {
         const stage = getActiveStageForAction(inst);
         const dept = document.getElementById(`master-select-dept-${inst}`)?.value || 'الفنون التشكيلية';
         const branch = document.getElementById(`master-select-branch-${inst}`)?.value || '';
@@ -5683,7 +5730,7 @@ document.addEventListener('DOMContentLoaded', () => {
         saveMasterSheetDataForStage(inst, stage, true);
     };
 
-    window.deleteMasterSheetRow = function(inst) {
+    window.deleteMasterSheetRow = function (inst) {
         const stage = getActiveStageForAction(inst);
         const tbody = document.getElementById(`master-tbody-${inst}-${stage}`);
         if (!tbody || tbody.children.length === 0) {
@@ -5703,7 +5750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const studentNameInput = rowToDelete.querySelector('.master-stuname');
         const studentName = studentNameInput ? studentNameInput.value.trim() : '';
-        const confirmMsg = studentName 
+        const confirmMsg = studentName
             ? `هل أنت متأكد من حذف صف الطالب: "${studentName}" من ${stage}؟`
             : `هل أنت متأكد من حذف هذا الصف من استمارة (${stage})؟`;
 
@@ -5721,7 +5768,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.clearMasterSheetData = function(inst) {
+    window.clearMasterSheetData = function (inst) {
         const currentStage = activeMasterStage[inst];
         const dept = document.getElementById(`master-select-dept-${inst}`)?.value || 'الفنون التشكيلية';
         const branch = document.getElementById(`master-select-branch-${inst}`)?.value || '';
@@ -5745,7 +5792,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.exportMasterSheetToExcel = function(inst) {
+    window.exportMasterSheetToExcel = function (inst) {
         if (typeof XLSX === 'undefined') {
             alert('مكتبة التصدير إلى إكسل غير محملة، يرجى التأكد من الاتصال بالإنترنت.');
             return;
@@ -5781,7 +5828,7 @@ document.addEventListener('DOMContentLoaded', () => {
         XLSX.writeFile(wb, filename);
     };
 
-    window.printMasterSheet = function(inst) {
+    window.printMasterSheet = function (inst) {
         let printStyle = document.getElementById('master-print-page-style');
         if (!printStyle) {
             printStyle = document.createElement('style');
@@ -5837,7 +5884,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // فحص وتدقيق تعارضات الجدول الدراسي للمدرسين والمراحل ورفض الإضافة عند التعارض
-    window.checkScheduleConflicts = function(teacherData, editIndex, inst) {
+    window.checkScheduleConflicts = function (teacherData, editIndex, inst) {
         const teachers = JSON.parse(localStorage.getItem(`teachers_${inst}`)) || [];
         const currentAssignments = teacherData.assignments || [];
 
@@ -5917,8 +5964,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (conflicts.length > 0) {
             const msg = `تم رفض إضافة / تعديل المدرس لوجود تطابق في الحقول المحددة باللون الأحمر (اليوم والتوقيت):\n\n` +
-                        conflicts.join('\n\n') +
-                        `\n\nيجب إبقاء المدرس الأول وتغيير اليوم أو التوقيت ولن يُضاف المدرس إلى جدول الأساتذة ولا إلى الجدول الدراسي إلا بعد التعديل.`;
+                conflicts.join('\n\n') +
+                `\n\nيجب إبقاء المدرس الأول وتغيير اليوم أو التوقيت ولن يُضاف المدرس إلى جدول الأساتذة ولا إلى الجدول الدراسي إلا بعد التعديل.`;
             alert(msg);
             return false;
         }
@@ -5927,7 +5974,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // تغذية وتحديث قائمة فلتر المدرسين في شريط الجدول
-    window.populateScheduleTeacherFilter = function(inst) {
+    window.populateScheduleTeacherFilter = function (inst) {
         const teacherSelect = document.getElementById(`schedule-filter-teacher-${inst}`);
         if (!teacherSelect) return;
 
@@ -5952,12 +5999,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // تفاعل تغيير القسم في الجدول
-    window.onScheduleDeptChange = function(inst) {
+    window.onScheduleDeptChange = function (inst) {
         onScheduleStageChange(inst);
     };
 
     // تفاعل تغيير المرحلة ومطابقة الفروع في الجدول
-    window.onScheduleStageChange = function(inst) {
+    window.onScheduleStageChange = function (inst) {
         const deptEl = document.getElementById(`schedule-filter-dept-${inst}`);
         const stageEl = document.getElementById(`schedule-filter-stage-${inst}`);
         const branchEl = document.getElementById(`schedule-filter-branch-${inst}`);
@@ -5993,7 +6040,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // إسناد سريع لمدرس من خلال النقر على أي خلية فارغة بالجدول
-    window.assignScheduleSlot = function(inst, day, time, dept, branch, stage) {
+    window.assignScheduleSlot = function (inst, day, time, dept, branch, stage) {
         // 1. التبديل إلى قسم المدرسين
         const teachersNav = document.querySelector('.institute-nav a[href="#teachers"]');
         if (teachersNav) {
@@ -6050,7 +6097,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // عرض جدول المدرس المحدد بالانتقال المباشر للجدول
-    window.viewTeacherInSchedule = function(inst, teacherIndex) {
+    window.viewTeacherInSchedule = function (inst, teacherIndex) {
         const teachers = JSON.parse(localStorage.getItem(`teachers_${inst}`)) || [];
         const teacher = teachers[teacherIndex];
         if (!teacher) return;
@@ -6087,15 +6134,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.getScheduleAssignments = function(inst) {
+    window.getScheduleAssignments = function (inst) {
         const teachers = JSON.parse(localStorage.getItem(`teachers_${inst}`)) || [];
         const slots = [];
 
         teachers.forEach((t, tIndex) => {
             const tName = (t.name || `مدرس ${tIndex + 1}`).trim();
             const tSpec = t.exactSpec || t.genSpec || '';
-            const assignments = Array.isArray(t.assignments) && t.assignments.length > 0 
-                ? t.assignments 
+            const assignments = Array.isArray(t.assignments) && t.assignments.length > 0
+                ? t.assignments
                 : (t.dept && t.stage && t.subject ? [{
                     dept: t.dept,
                     branch: t.branch || '',
@@ -6127,7 +6174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return slots;
     };
 
-    window.renderSchedule = function(inst) {
+    window.renderSchedule = function (inst) {
         const deptEl = document.getElementById(`schedule-filter-dept-${inst}`);
         const branchEl = document.getElementById(`schedule-filter-branch-${inst}`);
         const stageEl = document.getElementById(`schedule-filter-stage-${inst}`);
@@ -6321,7 +6368,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 SCHEDULE_DAYS.forEach(dayName => {
                     const matchedSlots = displaySlots.filter(s => {
                         return normalizeScheduleDay(s.day) === normalizeScheduleDay(dayName) &&
-                               normalizeScheduleTime(s.time) === normalizeScheduleTime(timeSlot);
+                            normalizeScheduleTime(s.time) === normalizeScheduleTime(timeSlot);
                     });
 
                     if (matchedSlots.length > 0) {
@@ -6365,7 +6412,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.exportScheduleToExcel = function(inst) {
+    window.exportScheduleToExcel = function (inst) {
         if (typeof XLSX === 'undefined') {
             alert('مكتبة تصدير Excel غير محملة. يرجى التحقق من الاتصال بالإنترنت.');
             return;
@@ -6442,7 +6489,7 @@ document.addEventListener('DOMContentLoaded', () => {
             SCHEDULE_DAYS.forEach(dayName => {
                 const matched = dedupedSlots.filter(s => {
                     return normalizeScheduleDay(s.day) === normalizeScheduleDay(dayName) &&
-                           normalizeScheduleTime(s.time) === normalizeScheduleTime(timeSlot);
+                        normalizeScheduleTime(s.time) === normalizeScheduleTime(timeSlot);
                 });
                 if (matched.length > 0) {
                     const content = matched.map(m => `${m.subject} (${m.teacherName})`).join(' \n ');
@@ -6504,7 +6551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         XLSX.writeFile(wb, fileName);
     };
 
-    window.printSchedule = function(inst) {
+    window.printSchedule = function (inst) {
         document.body.classList.add('print-schedule-active');
         const cleanup = () => {
             document.body.classList.remove('print-schedule-active');
@@ -6517,7 +6564,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 100);
     };
 
-    window.printAdminForm = function(inst) {
+    window.printAdminForm = function (inst) {
         document.body.classList.add('print-admin-active');
         const cleanup = () => {
             document.body.classList.remove('print-admin-active');
@@ -6530,7 +6577,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 100);
     };
 
-    window.initSchedule = function(inst) {
+    window.initSchedule = function (inst) {
         populateScheduleTeacherFilter(inst);
         onScheduleStageChange(inst);
     };

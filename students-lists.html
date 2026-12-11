@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -24,23 +25,27 @@
             margin: 0;
             padding: 0;
         }
+
         .page-header {
             background: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7);
             color: white;
             padding: 28px 20px;
             text-align: center;
             border-bottom: 4px solid #f59e0b;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
         }
+
         .page-header h1 {
             margin: 0 0 8px 0;
             font-size: 1.85rem;
         }
+
         .page-header p {
             margin: 0;
             opacity: 0.92;
             font-size: 1.05rem;
         }
+
         .nav-actions-bar {
             background: #ffffff;
             padding: 12px 24px;
@@ -49,14 +54,16 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             border-bottom: 1px solid #e2e8f0;
         }
+
         .nav-links {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
+
         .btn-nav-link {
             text-decoration: none;
             padding: 9px 16px;
@@ -71,32 +78,40 @@
             font-family: inherit;
             transition: all 0.2s ease;
         }
+
         .btn-nav-primary {
             background: #0284c7;
             color: white;
         }
+
         .btn-nav-primary:hover {
             background: #0369a1;
         }
+
         .btn-nav-secondary {
             background: #f8fafc;
             color: #334155;
             border: 1px solid #cbd5e1;
         }
+
         .btn-nav-secondary:hover {
             background: #e2e8f0;
         }
+
         .btn-nav-success {
             background: #059669;
             color: white;
         }
+
         .btn-nav-success:hover {
             background: #047857;
         }
+
         .btn-nav-amber {
             background: #d97706;
             color: white;
         }
+
         .btn-nav-amber:hover {
             background: #b45309;
         }
@@ -114,21 +129,34 @@
             gap: 16px;
             margin-bottom: 24px;
         }
+
         .stat-card {
             background: #ffffff;
             border-radius: 14px;
             padding: 18px 20px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-right: 5px solid #0284c7;
         }
-        .stat-card.dept-art { border-right-color: #0284c7; }
-        .stat-card.dept-calligraphy { border-right-color: #059669; }
-        .stat-card.dept-theater { border-right-color: #7c3aed; }
-        .stat-card.total-card { border-right-color: #f59e0b; }
+
+        .stat-card.dept-art {
+            border-right-color: #0284c7;
+        }
+
+        .stat-card.dept-calligraphy {
+            border-right-color: #059669;
+        }
+
+        .stat-card.dept-theater {
+            border-right-color: #7c3aed;
+        }
+
+        .stat-card.total-card {
+            border-right-color: #f59e0b;
+        }
 
         .stat-label {
             font-size: 0.92rem;
@@ -136,11 +164,13 @@
             margin-bottom: 6px;
             font-weight: bold;
         }
+
         .stat-value {
             font-size: 1.75rem;
             font-weight: 800;
             color: #0f172a;
         }
+
         .stat-badge {
             background: #f1f5f9;
             color: #334155;
@@ -156,7 +186,7 @@
             padding: 18px 20px;
             border-radius: 14px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
             margin-bottom: 24px;
             display: flex;
             flex-wrap: wrap;
@@ -164,11 +194,13 @@
             align-items: center;
             justify-content: space-between;
         }
+
         .dept-tabs {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
+
         .dept-tab-btn {
             padding: 10px 18px;
             border-radius: 10px;
@@ -181,9 +213,11 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
+
         .dept-tab-btn:hover {
             background: #e2e8f0;
         }
+
         .dept-tab-btn.active {
             background: #1e3a8a;
             color: #ffffff;
@@ -197,7 +231,9 @@
             gap: 10px;
             align-items: center;
         }
-        .filter-select, .search-input {
+
+        .filter-select,
+        .search-input {
             padding: 10px 14px;
             border-radius: 10px;
             border: 1px solid #cbd5e1;
@@ -207,10 +243,13 @@
             color: #1e293b;
             outline: none;
         }
+
         .search-input {
             min-width: 240px;
         }
-        .filter-select:focus, .search-input:focus {
+
+        .filter-select:focus,
+        .search-input:focus {
             border-color: #0284c7;
             background: #ffffff;
             box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
@@ -220,6 +259,7 @@
         .department-section {
             margin-bottom: 36px;
         }
+
         .department-banner {
             background: linear-gradient(135deg, #1e293b, #334155);
             color: #ffffff;
@@ -233,22 +273,27 @@
             gap: 10px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
         }
+
         .department-banner.art-banner {
             background: linear-gradient(135deg, #0c4a6e, #0284c7);
             border-right: 6px solid #38bdf8;
         }
+
         .department-banner.calligraphy-banner {
             background: linear-gradient(135deg, #064e3b, #059669);
             border-right: 6px solid #34d399;
         }
+
         .department-banner.theater-banner {
             background: linear-gradient(135deg, #4c1d95, #7c3aed);
             border-right: 6px solid #a78bfa;
         }
+
         .department-banner h2 {
             margin: 0;
             font-size: 1.35rem;
         }
+
         .dept-count-pill {
             background: rgba(255, 255, 255, 0.2);
             color: #ffffff;
@@ -264,6 +309,7 @@
             grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
             gap: 20px;
         }
+
         .stage-roster-card {
             background: #ffffff;
             border-radius: 14px;
@@ -273,10 +319,12 @@
             display: flex;
             flex-direction: column;
         }
+
         .stage-roster-card.has-students {
             border-color: #93c5fd;
             box-shadow: 0 4px 16px rgba(2, 132, 199, 0.1);
         }
+
         .stage-card-header {
             background: #f8fafc;
             padding: 14px 18px;
@@ -286,21 +334,25 @@
             justify-content: space-between;
             gap: 8px;
         }
+
         .stage-roster-card.has-students .stage-card-header {
             background: #eff6ff;
             border-bottom-color: #bfdbfe;
         }
+
         .stage-card-title {
             margin: 0;
             font-size: 1.1rem;
             color: #0f172a;
             font-weight: 800;
         }
+
         .stage-header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
         .stage-count-badge {
             background: #e2e8f0;
             color: #475569;
@@ -309,10 +361,12 @@
             font-size: 0.82rem;
             font-weight: bold;
         }
+
         .stage-roster-card.has-students .stage-count-badge {
             background: #0284c7;
             color: #ffffff;
         }
+
         .btn-mini-edit {
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -325,6 +379,7 @@
             cursor: pointer;
             transition: all 0.15s;
         }
+
         .btn-mini-edit:hover {
             background: #0284c7;
             color: #ffffff;
@@ -336,10 +391,12 @@
             padding: 0;
             flex: 1;
         }
+
         .students-table {
             width: 100%;
             border-collapse: collapse;
         }
+
         .students-table th {
             background: #f1f5f9;
             color: #475569;
@@ -348,10 +405,12 @@
             text-align: right;
             border-bottom: 1px solid #e2e8f0;
         }
+
         .students-table th.col-seq {
             width: 52px;
             text-align: center;
         }
+
         .students-table td {
             padding: 10px 14px;
             border-bottom: 1px solid #f1f5f9;
@@ -359,12 +418,15 @@
             color: #1e293b;
             font-weight: 600;
         }
+
         .students-table tr:last-child td {
             border-bottom: none;
         }
+
         .students-table tr:hover td {
             background: #f8fafc;
         }
+
         .students-table td.col-seq {
             text-align: center;
             font-weight: 800;
@@ -379,6 +441,7 @@
             color: #94a3b8;
             font-size: 0.92rem;
         }
+
         .empty-stage-box p {
             margin: 0 0 12px 0;
         }
@@ -394,9 +457,11 @@
             z-index: 9999;
             padding: 20px;
         }
+
         .modal-backdrop.open {
             display: flex;
         }
+
         .modal-box {
             background: #ffffff;
             border-radius: 16px;
@@ -405,16 +470,19 @@
             padding: 24px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
         }
+
         .modal-box h3 {
             margin: 0 0 6px 0;
             font-size: 1.25rem;
             color: #0f172a;
         }
+
         .modal-subtitle {
             margin: 0 0 16px 0;
             font-size: 0.9rem;
             color: #64748b;
         }
+
         .modal-textarea {
             width: 100%;
             min-height: 280px;
@@ -428,10 +496,12 @@
             resize: vertical;
             outline: none;
         }
+
         .modal-textarea:focus {
             border-color: #0284c7;
             box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
         }
+
         .modal-actions {
             margin-top: 16px;
             display: flex;
@@ -440,12 +510,18 @@
         }
 
         @media print {
-            .nav-actions-bar, .filter-bar, .btn-mini-edit, .empty-stage-box button {
+
+            .nav-actions-bar,
+            .filter-bar,
+            .btn-mini-edit,
+            .empty-stage-box button {
                 display: none !important;
             }
+
             body {
                 background: #ffffff;
             }
+
             .stage-roster-card {
                 break-inside: avoid;
                 box-shadow: none;
@@ -458,6 +534,7 @@
     <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
     <script src="appwrite-sync.js?v=20261210_1"></script>
 </head>
+
 <body>
 
     <header class="page-header">
@@ -473,7 +550,8 @@
             <a href="dashboard.html" class="btn-nav-link btn-nav-secondary">لوحة التحكم</a>
         </div>
         <div class="nav-links">
-            <button type="button" class="btn-nav-link btn-nav-success" onclick="exportAllListsToExcel()">تصدير القوائم (Excel)</button>
+            <button type="button" class="btn-nav-link btn-nav-success" onclick="exportAllListsToExcel()">تصدير القوائم
+                (Excel)</button>
             <button type="button" class="btn-nav-link btn-nav-amber" onclick="window.print()">طباعة القوائم</button>
         </div>
     </div>
@@ -532,7 +610,8 @@
 
                 <input type="text" id="student-search" class="search-input" placeholder="ابحث عن اسم طالب...">
 
-                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:bold; color:#475569; cursor:pointer;">
+                <label
+                    style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:bold; color:#475569; cursor:pointer;">
                     <input type="checkbox" id="hide-empty-stages">
                     إخفاء المراحل الفارغة
                 </label>
@@ -548,10 +627,12 @@
         <div class="modal-box">
             <h3 id="modal-title">تحديث قائمة الطلبة</h3>
             <p class="modal-subtitle" id="modal-subtitle">أدخل اسم كل طالب في سطر مستقل بالترتيب المطلوب:</p>
-            <textarea id="modal-names-input" class="modal-textarea" placeholder="مثال:&#10;علي هاشم جواد&#10;ادريس صدام فاهم&#10;كرار ثائر عارف"></textarea>
+            <textarea id="modal-names-input" class="modal-textarea"
+                placeholder="مثال:&#10;علي هاشم جواد&#10;ادريس صدام فاهم&#10;كرار ثائر عارف"></textarea>
             <div class="modal-actions">
                 <button type="button" class="btn-nav-link btn-nav-secondary" onclick="closeRosterModal()">إلغاء</button>
-                <button type="button" class="btn-nav-link btn-nav-primary" onclick="saveRosterModal()">حفظ القائمة وتعميمها</button>
+                <button type="button" class="btn-nav-link btn-nav-primary" onclick="saveRosterModal()">حفظ القائمة
+                    وتعميمها</button>
             </div>
         </div>
     </div>
@@ -602,7 +683,22 @@
         // القوائم المعتمدة المرسلة
         const DEFAULT_ROSTERS = {
             "الفنون التشكيلية": {
-                "الأولى": [],
+                "الأولى": [
+                    "جعفر على فهد فرهود",
+                    "كرار علاء هاشم عبد",
+                    "مصطفى جمال سعد طشاش",
+                    "عبد الحي ميثاق سكران",
+                    "حيدر منصور حيدر منصور",
+                    "علي حيدر ذياب سوادي",
+                    "حسين محمد عامر اسماعيل",
+                    "علي كريم طارش دحل",
+                    "علي جميل رهل ظفير",
+                    "حسين سهيل راشد حسين",
+                    "رضا حيدر خلاوي محمد",
+                    "العباس رافد طه",
+                    "علي احمد باقر",
+                    "مصطفى فاهم عليوي"
+                ],
                 "الثانية": [
                     "علي هاشم جواد",
                     "ادريس صدام فاهم",
@@ -735,7 +831,17 @@
                 "الخامسة": []
             },
             "الفنون المسرحية": {
-                "الأولى": [],
+                "الأولى": [
+                    "علي فاضل حمد مكوار",
+                    "حسين كريم زغير بجاي",
+                    "عبد الله حيدر حميد جبار",
+                    "سجاد حامد كوزان جبار",
+                    "محمد حيدر عبد الواحد حمد",
+                    "جعفر محمد عطشان سلمان",
+                    "سيف حيدر سوران عبد الحسن",
+                    "علي فارس عبد الحسين حنوف",
+                    "علي محمد داخل منصور"
+                ],
                 "الثانية": [
                     "حسين داخل كاظم",
                     "حسين علي جبر",
@@ -794,10 +900,14 @@
                 });
             });
 
-            if (!raw && typeof localStorage !== "undefined") {
+            if (typeof localStorage !== "undefined") {
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
-                } catch (e) {}
+                    const seedFlag = "boys_stage1_rosters_v2026_2";
+                    if (!raw || localStorage.getItem(seedFlag) !== "done") {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+                        localStorage.setItem(seedFlag, "done");
+                    }
+                } catch (e) { }
             }
 
             return result;
@@ -1136,6 +1246,19 @@
 
         // العرض الأولي عند التحميل
         renderRosters();
+
+        window.addEventListener("cloudDataSynced", (e) => {
+            const keys = (e.detail && e.detail.keys) || [];
+            if (keys.includes(STORAGE_KEY)) {
+                renderRosters();
+            }
+        });
+        window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_KEY) {
+                renderRosters();
+            }
+        });
     </script>
 </body>
+
 </html>

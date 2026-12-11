@@ -34,6 +34,8 @@
         if (!key) return true;
         if (LOCAL_ONLY_KEYS.has(key)) return true;
         if (key.startsWith('__fb_')) return true;
+        if (key.startsWith('firestore_')) return true;
+        if (key.startsWith('firebase')) return true;
         if (key.endsWith('_roster_v2026_1')) return true;
         return false;
     }

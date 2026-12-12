@@ -1141,6 +1141,96 @@ function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targ
     };
 }
 
+let isPopulatingRecordUI = false;
+let autoPersistTimer = null;
+
+function persistCurrentRecordSnapshot() {
+    if (isPopulatingRecordUI) return;
+    const regNum = document.getElementById("inp-student-reg-num")?.value.trim();
+    const stuName = document.getElementById("inp-student-name")?.value.trim();
+    const dept = document.getElementById("inp-student-dept")?.value.trim() || "";
+    const branch = document.getElementById("inp-student-branch")?.value.trim() || "";
+    const institute = document.getElementById("inp-institute-name")?.value.trim() || "";
+
+    if (!regNum && !stuName) return;
+
+    const key = regNum ? `record_${regNum}` : `record_name_${stuName}`;
+    let existingData = {};
+    try {
+        const rawExisting = localStorage.getItem(key);
+        if (rawExisting) existingData = JSON.parse(rawExisting) || {};
+    } catch (e) {}
+
+    const formData = collectAllFormData();
+
+    // دمج الدرجات عبر السنوات الخمس (عدم حذف درجات السنوات السابقة المحفوظة)
+    for (let c = 1; c <= 12; c++) {
+        const gKey = `col${c}Grades`;
+        const prevGrades = (existingData[gKey] && typeof existingData[gKey] === "object") ? existingData[gKey] : {};
+        const curGrades = (formData[gKey] && typeof formData[gKey] === "object") ? formData[gKey] : {};
+        formData[gKey] = { ...prevGrades, ...curGrades };
+    }
+
+    const mergedMeta = { ...(existingData.meta || {}) };
+    Object.keys(formData.meta || {}).forEach(id => {
+        const val = formData.meta[id];
+        if (val !== undefined && val !== "") {
+            mergedMeta[id] = val;
+        }
+    });
+    formData.meta = mergedMeta;
+
+    if (!formData.photo && existingData.photo) {
+        formData.photo = existingData.photo;
+    }
+    if (Array.isArray(existingData.documents) && (!Array.isArray(formData.documents) || formData.documents.length === 0)) {
+        formData.documents = existingData.documents;
+    }
+
+    const mergedRecord = {
+        ...existingData,
+        ...formData,
+        regNum: regNum || existingData.regNum || "",
+        name: stuName || existingData.name || "",
+        dept: dept || existingData.dept || "",
+        branch: branch || existingData.branch || "",
+        institute: institute || existingData.institute || ""
+    };
+
+    try {
+        const newSerialized = JSON.stringify(mergedRecord);
+        if (localStorage.getItem(key) !== newSerialized) {
+            localStorage.setItem(key, newSerialized);
+        }
+
+        let indexList = JSON.parse(localStorage.getItem("all_student_records_index") || "[]");
+        const existingIdx = indexList.findIndex(item => item && (item.key === key || (regNum && item.regNum === regNum)));
+        const recordInfo = {
+            key: key,
+            regNum: mergedRecord.regNum,
+            name: mergedRecord.name,
+            dept: mergedRecord.dept,
+            branch: mergedRecord.branch,
+            institute: mergedRecord.institute,
+            updatedAt: new Date().toLocaleString("ar-IQ")
+        };
+        if (existingIdx >= 0) {
+            indexList[existingIdx] = { ...indexList[existingIdx], ...recordInfo };
+        } else {
+            indexList.push(recordInfo);
+        }
+        localStorage.setItem("all_student_records_index", JSON.stringify(indexList));
+    } catch (e) {
+        console.warn("Auto-persist 5-year record error:", e);
+    }
+}
+
+function scheduleAutoPersistRecord() {
+    if (isPopulatingRecordUI) return;
+    clearTimeout(autoPersistTimer);
+    autoPersistTimer = setTimeout(persistCurrentRecordSnapshot, 800);
+}
+
 window.syncCurrentRecordWithMasterSheet = function (isSilent = true) {
     const stuName = (document.getElementById("inp-student-name")?.value || "").trim();
     const regNum = (document.getElementById("inp-student-reg-num")?.value || "").trim();
@@ -1247,6 +1337,13 @@ window.syncCurrentRecordWithMasterSheet = function (isSilent = true) {
         } else {
             alert(`تم فحص الماستر شيت لمعهد ${isGirls ? "البنات" : "البنين"}، ولا توجد درجات مرصودة حالياً لـ (${stuName || regNum}). ستظهر الدرجات النهائية هنا تلقائياً فور رصدها في الماستر شيت أو استمارة الإدارة.`);
         }
+    }
+
+    if (totalSyncedGradesCount > 0) {
+        const prevPopFlag = isPopulatingRecordUI;
+        isPopulatingRecordUI = false;
+        persistCurrentRecordSnapshot();
+        isPopulatingRecordUI = prevPopFlag;
     }
 
     return totalSyncedGradesCount;
@@ -1411,7 +1508,190 @@ function resolveRosterSlotMeta(deptName, slotId) {
 }
 
 function discoverMasterSheetStudentsIntoRecords() {
-    // تم إيقاف التوليد التلقائي للقيود من قوائم الأسماء والماستر شيت للحفاظ على سجل القيود فارغاً ما لم يتم إدخال قيد يدوياً
+    try {
+        let indexList = JSON.parse(localStorage.getItem("all_student_records_index") || "[]");
+        const existingIds = new Set(SEED_STUDENT_RECORDS.map(r => String(r.regNum).toLowerCase()));
+        const indexByScopeName = new Map();
+
+        indexList.forEach(item => {
+            if (item && item.regNum) existingIds.add(String(item.regNum).toLowerCase());
+            if (item && item.name) {
+                const scopeKey = `${isGirlsRecordObject(item) ? "G" : "B"}|${normalizeArabicNameForLink(item.name)}`;
+                if (!indexByScopeName.has(scopeKey)) {
+                    indexByScopeName.set(scopeKey, item);
+                }
+            }
+        });
+
+        let changed = false;
+        let nextSeq = indexList.length + 1;
+
+        const upsertPersistentRecord = (cleanName, rawRegNum, isGirls, deptRaw, branchRaw, stageRaw, rosterOrder = null) => {
+            if (!cleanName) return;
+            const normName = normalizeArabicNameForLink(cleanName);
+            if (!normName) return;
+            const scopeKey = `${isGirls ? "G" : "B"}|${normName}`;
+
+            const instLabel = isGirls ? "معهد الفنون الجميلة للبنات" : "معهد الفنون الجميلة للبنين";
+            const suffix = isGirls ? "/ج" : "/ب";
+            const deptName = normalizeDeptLabelForRecord(deptRaw);
+            const stageName = normalizeStageLabelForRecord(stageRaw);
+            const branchName = normalizeBranchLabelForRecord(branchRaw, stageName);
+
+            const existingItem = indexByScopeName.get(scopeKey);
+            if (existingItem) {
+                // القيد يستمر مع الطالب عبر المراحل الخمس دون المساس بدرجاته المحفوظة
+                if (
+                    existingItem.name !== cleanName ||
+                    existingItem.dept !== deptName ||
+                    (branchName && branchName !== "عام" && existingItem.branch !== branchName) ||
+                    existingItem.currentStage !== stageName ||
+                    (rosterOrder !== null && existingItem.rosterOrder !== rosterOrder)
+                ) {
+                    existingItem.name = cleanName;
+                    existingItem.dept = deptName;
+                    if (branchName && branchName !== "عام") existingItem.branch = branchName;
+                    existingItem.currentStage = stageName;
+                    if (rosterOrder !== null) existingItem.rosterOrder = rosterOrder;
+                    changed = true;
+
+                    try {
+                        const recKey = existingItem.key || `record_${existingItem.regNum}`;
+                        const rawRec = localStorage.getItem(recKey);
+                        if (rawRec) {
+                            const recObj = JSON.parse(rawRec);
+                            if (recObj && typeof recObj === "object") {
+                                recObj.currentStage = stageName;
+                                recObj.dept = deptName;
+                                if (branchName && branchName !== "عام") recObj.branch = branchName;
+                                localStorage.setItem(recKey, JSON.stringify(recObj));
+                            }
+                        }
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            let regNum = String(rawRegNum || "").trim();
+            if (!regNum || /^\d+$/.test(regNum) || existingIds.has(regNum.toLowerCase())) {
+                do {
+                    regNum = `${100 + nextSeq}${suffix}`;
+                    nextSeq++;
+                } while (existingIds.has(regNum.toLowerCase()));
+            }
+
+            const newRec = {
+                regNum: regNum,
+                name: cleanName,
+                institute: instLabel,
+                dept: deptName,
+                branch: branchName,
+                currentStage: stageName,
+                gender: isGirls ? "أنثى" : "ذكر",
+                recruitmentDept: isGirls ? "معفية (إناث)" : "",
+                stage1: "الأول",
+                stage2: "الثاني",
+                stage7: "الثالث",
+                stage8: "الرابع",
+                stage9: "الخامس",
+                col1Grades: {},
+                col2Grades: {},
+                col7Grades: {},
+                col8Grades: {},
+                col9Grades: {},
+                documents: []
+            };
+
+            const recKey = `record_${regNum}`;
+            if (!localStorage.getItem(recKey)) {
+                localStorage.setItem(recKey, JSON.stringify(newRec));
+            }
+
+            const newIndexItem = {
+                key: recKey,
+                regNum: regNum,
+                name: cleanName,
+                dept: deptName,
+                branch: branchName,
+                institute: instLabel,
+                currentStage: stageName,
+                updatedAt: "قيد مستمر (5 سنوات)"
+            };
+            if (rosterOrder !== null) {
+                newIndexItem.rosterOrder = rosterOrder;
+            }
+
+            indexList.push(newIndexItem);
+            indexByScopeName.set(scopeKey, newIndexItem);
+            existingIds.add(regNum.toLowerCase());
+            changed = true;
+        };
+
+        // 1. إنشاء/تحديث القيود المستمرة من قوائم الأقسام والمراحل المعتمدة
+        const hasAuthoritativeRoster = { boys: false, girls: false };
+        [
+            { key: "boys_official_rosters_by_dept_stage_v6", isGirls: false, scopeName: "boys" },
+            { key: "girls_official_rosters_by_dept_stage_v1", isGirls: true, scopeName: "girls" }
+        ].forEach(({ key, isGirls, scopeName }) => {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            let rosters = null;
+            try { rosters = JSON.parse(raw); } catch (e) { return; }
+            if (!rosters || typeof rosters !== "object") return;
+
+            hasAuthoritativeRoster[scopeName] = true;
+            Object.keys(rosters).forEach(deptId => {
+                const slots = rosters[deptId];
+                if (!slots || typeof slots !== "object") return;
+                const deptName = normalizeDeptLabelForRecord(deptId);
+                Object.keys(slots).forEach(slotId => {
+                    const namesList = slots[slotId];
+                    if (!Array.isArray(namesList)) return;
+                    const meta = resolveRosterSlotMeta(deptName, slotId);
+                    namesList.forEach((stuName, idx) => {
+                        if (!stuName) return;
+                        upsertPersistentRecord(String(stuName).trim(), "", isGirls, deptName, meta.branch, meta.stage, idx);
+                    });
+                });
+            });
+        });
+
+        // 2. استكمال أي طلبة من الماستر شيت إن لم توجد قائمة أقسام ومراحل محفوظة
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || !key.startsWith("master_sheet_")) continue;
+            const isGirls = key.startsWith("master_sheet_girls_");
+            if (isGirls ? hasAuthoritativeRoster.girls : hasAuthoritativeRoster.boys) continue;
+
+            const keyParts = key.split("_");
+            const fallbackDept = keyParts[3] || "الفنون التشكيلية";
+            const fallbackBranch = keyParts.length >= 7 ? keyParts[4] : "عام";
+            const fallbackStage = keyParts.length >= 7 ? keyParts[5] : (keyParts[4] || "الأولى");
+
+            let rows = [];
+            try { rows = JSON.parse(localStorage.getItem(key) || "[]") || []; } catch (e) { continue; }
+            if (!Array.isArray(rows)) continue;
+
+            rows.forEach((row, idx) => {
+                if (!row || !row.name) return;
+                upsertPersistentRecord(
+                    String(row.name).trim(),
+                    row.stuid,
+                    isGirls,
+                    row.dept || fallbackDept,
+                    row.branch || fallbackBranch,
+                    row.stage || fallbackStage,
+                    idx
+                );
+            });
+        }
+
+        if (changed) {
+            localStorage.setItem("all_student_records_index", JSON.stringify(indexList));
+        }
+    } catch (e) {
+        console.warn("Error discovering persistent 5-year student records:", e);
+    }
 }
 
 // الحالة العامة للتحكم في العرض
@@ -1477,6 +1757,12 @@ document.addEventListener("DOMContentLoaded", () => {
     seedAndLoadDefaultRecord();
     populateCustomRecordsInSelect();
     checkUrlParams();
+
+    const sheetEl = document.getElementById("a3-record-sheet");
+    if (sheetEl) {
+        sheetEl.addEventListener("input", scheduleAutoPersistRecord);
+        sheetEl.addEventListener("change", scheduleAutoPersistRecord);
+    }
 });
 
 /**

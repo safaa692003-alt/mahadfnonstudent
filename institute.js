@@ -4219,16 +4219,57 @@ document.addEventListener('DOMContentLoaded', () => {
             ? getEffectiveBoysGeneralStageDept()
             : activeDept;
         const officialRoster = getOfficialBoysRoster(instituteSuffix, rosterDept, activeStage, activeBranch);
+        const normNameKey = (v) => String(v || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+
         if (raw) {
             try {
-                const rows = JSON.parse(raw);
+                let rows = JSON.parse(raw);
                 const hasAnyStudent = Array.isArray(rows) && rows.some(r => r && ((r.name && r.name.trim() !== '') || (r.stuid && r.stuid.trim() !== '')));
                 if (Array.isArray(rows) && rows.length > 0 && (hasAnyStudent || !officialRoster)) {
+                    let updated = false;
+                    rows.forEach(r => {
+                        if (!r || !r.name || !r.name.trim()) return;
+                        const linkedId = resolveInstStudentRecordRegNum(instituteSuffix, r.name, r.stuid);
+                        if (linkedId && (!r.stuid || /^\d+$/.test(String(r.stuid).trim()))) {
+                            r.stuid = linkedId;
+                            updated = true;
+                        }
+                    });
+
+                    if (officialRoster && officialRoster.length > 0) {
+                        const existingNames = new Set(rows.filter(r => r && r.name).map(r => normNameKey(r.name)));
+                        officialRoster.forEach((stuName, idx) => {
+                            const nKey = normNameKey(stuName);
+                            if (!nKey || existingNames.has(nKey)) return;
+                            const fallbackId = isStage1PlasticArtsGirls(instituteSuffix, activeDept, activeStage)
+                                ? getStage1PlasticArtsGirlsStudentId(idx)
+                                : '';
+                            const resolvedId = resolveInstStudentRecordRegNum(instituteSuffix, stuName, fallbackId);
+                            const emptyIdx = rows.findIndex(r => r && (!r.name || r.name.trim() === '') && (!r.stuid || r.stuid.trim() === ''));
+                            if (emptyIdx >= 0) {
+                                rows[emptyIdx] = { ...rows[emptyIdx], stuid: resolvedId, name: stuName };
+                            } else {
+                                rows.push({
+                                    seq: rows.length + 1,
+                                    stuid: resolvedId,
+                                    name: stuName,
+                                    f1: '', h1: '', f2: '', saei: '',
+                                    finalExam: '', finalGrade: '', makeUp: '', finalMakeup: ''
+                                });
+                            }
+                            existingNames.add(nKey);
+                            updated = true;
+                        });
+                    }
+
                     rows.forEach((r, idx) => {
                         const tr = createAdminFormRow(idx + 1, r);
                         tbody.appendChild(tr);
                         calculateRow(tr);
                     });
+                    if (updated) {
+                        saveCurrentAdminMarks();
+                    }
                     window.updateAdminFormCounts(instituteSuffix);
                     return;
                 }
@@ -4243,11 +4284,13 @@ document.addEventListener('DOMContentLoaded', () => {
             ? Math.ceil(officialRoster.length / rowsPerPage) * rowsPerPage
             : rowsPerPage;
         for (let i = 1; i <= totalDefaultRows; i++) {
-            const stuId = isStage1PlasticArtsGirls(instituteSuffix, activeDept, activeStage)
+            const fallbackId = isStage1PlasticArtsGirls(instituteSuffix, activeDept, activeStage)
                 ? getStage1PlasticArtsGirlsStudentId(i - 1)
                 : '';
-            const defaultData = officialRoster && officialRoster[i - 1]
-                ? { stuid: stuId, name: officialRoster[i - 1] }
+            const rosterName = officialRoster && officialRoster[i - 1] ? officialRoster[i - 1] : '';
+            const stuId = rosterName ? resolveInstStudentRecordRegNum(instituteSuffix, rosterName, fallbackId) : '';
+            const defaultData = rosterName
+                ? { stuid: stuId, name: rosterName }
                 : {};
             tbody.appendChild(createAdminFormRow(i, defaultData));
         }
@@ -5576,23 +5619,31 @@ document.addEventListener('DOMContentLoaded', () => {
             if (s) s.grades = sanitizeGradesList(s.grades, subjects.length);
         });
 
-        // إذا كانت المرحلة فارغة ولها قائمة رسمية معتمدة، يتم تعبئة الأسماء المعتمدة تلقائياً
+        // إذا كانت المرحلة لها قائمة رسمية معتمدة، يتم تعبئة/دمج الأسماء المعتمدة تلقائياً مع الحفاظ على الدرجات
         const officialRoster = getOfficialBoysRoster(inst, dept, stage, branch);
-        if (savedData.length === 0 && officialRoster) {
-            savedData = officialRoster.map((stuName, idx) => ({
-                stuid: resolveInstStudentRecordRegNum(
-                    inst,
-                    stuName,
-                    isStage1PlasticArtsGirls(inst, dept, stage) ? getStage1PlasticArtsGirlsStudentId(idx) : ''
-                ),
-                name: stuName,
-                stage: stage,
-                dept: dept,
-                branch: branch || 'عام',
-                rank: '',
-                grades: new Array(subjects.length).fill('')
-            }));
-            localStorage.setItem(key, JSON.stringify(savedData));
+        let masterRosterUpdated = false;
+        if (officialRoster && officialRoster.length > 0) {
+            savedData = savedData.filter(s => s && s.name && s.name.trim() !== '');
+            const existingNames = new Set(savedData.map(s => normalizeMasterArabicName(s.name)));
+            officialRoster.forEach((stuName, idx) => {
+                const normN = normalizeMasterArabicName(stuName);
+                if (!normN || existingNames.has(normN)) return;
+                savedData.push({
+                    stuid: resolveInstStudentRecordRegNum(
+                        inst,
+                        stuName,
+                        isStage1PlasticArtsGirls(inst, dept, stage) ? getStage1PlasticArtsGirlsStudentId(idx) : ''
+                    ),
+                    name: stuName,
+                    stage: stage,
+                    dept: dept,
+                    branch: branch || 'عام',
+                    rank: '',
+                    grades: new Array(subjects.length).fill('')
+                });
+                existingNames.add(normN);
+                masterRosterUpdated = true;
+            });
         }
 
         // ربط أرقام القيود الرسمية لجميع الطلبة/الطالبات في الماستر شيت
@@ -5601,8 +5652,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const linkedId = resolveInstStudentRecordRegNum(inst, s.name, s.stuid);
             if (linkedId && (!s.stuid || /^\d+$/.test(String(s.stuid).trim()))) {
                 s.stuid = linkedId;
+                masterRosterUpdated = true;
             }
         });
+        if (masterRosterUpdated) {
+            localStorage.setItem(key, JSON.stringify(savedData));
+        }
 
         // دمج ومزامنة درجات استمارات الإدارة تلقائياً مع بيانات الماستر شيت
         const adminStudents = getAdminStudentsAndGrades(inst, dept, stage, round, branch);

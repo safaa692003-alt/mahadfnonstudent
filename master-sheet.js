@@ -1896,25 +1896,32 @@
         });
 
         const officialRoster = getOfficialBoysRoster(instituteType, dept, stage, branch);
-        if (savedData.length === 0 && officialRoster) {
-            savedData = officialRoster.map((stuName, idx) => ({
-                stuid: resolveStudentRecordRegNum(
-                    instituteType,
-                    stuName,
-                    isStage1PlasticArtsGirls(instituteType, dept, stage) ? getStage1PlasticArtsGirlsStudentId(idx) : ''
-                ),
-                name: stuName,
-                stage: stage,
-                dept: dept,
-                branch: branch || 'عام',
-                rank: '',
-                grades: new Array(subjects.length).fill('')
-            }));
-            localStorage.setItem(key, JSON.stringify(savedData));
+        let recordsChanged = false;
+        if (officialRoster && officialRoster.length > 0) {
+            savedData = savedData.filter(s => s && s.name && s.name.trim() !== '');
+            const existingNames = new Set(savedData.map(s => normalizeArabicName(s.name)));
+            officialRoster.forEach((stuName, idx) => {
+                const normN = normalizeArabicName(stuName);
+                if (!normN || existingNames.has(normN)) return;
+                savedData.push({
+                    stuid: resolveStudentRecordRegNum(
+                        instituteType,
+                        stuName,
+                        isStage1PlasticArtsGirls(instituteType, dept, stage) ? getStage1PlasticArtsGirlsStudentId(idx) : ''
+                    ),
+                    name: stuName,
+                    stage: stage,
+                    dept: dept,
+                    branch: branch || 'عام',
+                    rank: '',
+                    grades: new Array(subjects.length).fill('')
+                });
+                existingNames.add(normN);
+                recordsChanged = true;
+            });
         }
 
         // ربط أرقام القيود الرسمية ودمج القيود المضافة لهذه المرحلة
-        let recordsChanged = false;
         savedData.forEach(s => {
             if (!s || !s.name) return;
             const linkedId = resolveStudentRecordRegNum(instituteType, s.name, s.stuid);

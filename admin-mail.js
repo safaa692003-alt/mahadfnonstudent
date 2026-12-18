@@ -1,6 +1,6 @@
 /**
  * Admin Mail System JavaScript
- * نظام إدارة بريد الإدارة لمعهد الفنون الجميلة الصباحي للبنات ومعهد الفنون الجميلة الصباحي للبنين
+ * نظام إدارة بريد الإدارة لمعهد الفنون الجميلة الصباحي للبنين
  */
 
 (function () {
@@ -13,7 +13,7 @@
     let db = null;
 
     // State
-    let currentInstituteFilter = 'girls'; // 'girls' | 'boys' | 'both'
+    let currentInstituteFilter = 'boys'; // 'boys'
     let currentCategoryFilter = 'all';
     let currentFileFilter = 'all';
     let searchQuery = '';
@@ -68,56 +68,6 @@
 
     // Seed Data
     const defaultSeedMails = [
-        // معهد الفنون الجميلة الصباحي للبنات
-        {
-            institute: 'girls',
-            bookNumber: '104 / و',
-            bookDate: '2026-09-12',
-            subject: 'أمر إداري بتسمية اللجان الامتحانية والكونترول المركزي لقسم الفنون التشكيلية',
-            category: 'orders',
-            sender: 'المديرية العامة لإعداد المعلمين',
-            notes: 'بناءً على الصلاحيات المخولة، تقرر تشكيل لجان الرصد والتدقيق للامتحانات النهائية للعام الدراسي 2026.',
-            attachment: {
-                name: 'امر_اداري_لجان_البنات_104.pdf',
-                type: 'application/pdf',
-                size: '420 KB',
-                dataUrl: createDocSvgDataUrl('أمر إداري: لجان الامتحانات والكونترول', '#002352', 'معهد الفنون الجميلة للبنات')
-            },
-            createdAt: Date.now() - 500000
-        },
-        {
-            institute: 'girls',
-            bookNumber: '258 / ص',
-            bookDate: '2026-09-08',
-            subject: 'كتاب صادر: رفع جداول السعي السنوي والمصادقات الأصولية لقسم الخط والزخرفة',
-            category: 'outgoing',
-            sender: 'إدارة معهد الفنون الجميلة للبنات',
-            notes: 'تم إرسال النسخ المعتمدة والموقعة من رئيس القسم إلى قسم الامتحانات بالمديرية العامة.',
-            attachment: {
-                name: 'جداول_السعي_السنوي_258.png',
-                type: 'image/png',
-                size: '650 KB',
-                dataUrl: createDocSvgDataUrl('جداول السعي السنوي والمصادقات', '#002352', 'معهد الفنون الجميلة للبنات')
-            },
-            createdAt: Date.now() - 400000
-        },
-        {
-            institute: 'girls',
-            bookNumber: '89 / ش',
-            bookDate: '2026-09-02',
-            subject: 'كتاب شكر وتقدير للكادر التدريسي المتميز في إنجاح المعرض الفني السنوي',
-            category: 'appreciation',
-            sender: 'المدير العام للتربية',
-            notes: 'تقديراً للجهود الاستثنائية المبذولة من قبل أساتذة وطالبات المعهد في فعاليات المعرض التشكيلي.',
-            attachment: {
-                name: 'شكر_وتقدير_المعرض_89.jpg',
-                type: 'image/jpeg',
-                size: '310 KB',
-                dataUrl: createDocSvgDataUrl('كتاب شكر وتقدير وزاري', '#d4af37', 'معهد الفنون الجميلة للبنات')
-            },
-            createdAt: Date.now() - 300000
-        },
-
         // معهد الفنون الجميلة الصباحي للبنين
         {
             institute: 'boys',
@@ -425,7 +375,7 @@
         if (countGirlsBadge) countGirlsBadge.textContent = girlsCount;
         if (countBoysBadge) countBoysBadge.textContent = boysCount;
         if (countBothBadge) countBothBadge.textContent = totalCount;
-        if (statTotalBooks) statTotalBooks.textContent = isBoysOnlyDirector ? boysCount : (isGirlsOnlyDirector ? girlsCount : totalCount);
+        if (statTotalBooks) statTotalBooks.textContent = boysCount;
         if (statGirlsBooks) statGirlsBooks.textContent = girlsCount;
         if (statBoysBooks) statBoysBooks.textContent = boysCount;
 
@@ -673,13 +623,7 @@
                 instSelect.disabled = true;
             } else {
                 instSelect.disabled = false;
-                if (prefilledInstitute) {
-                    instSelect.value = prefilledInstitute;
-                } else if (currentInstituteFilter === 'boys') {
-                    instSelect.value = 'boys';
-                } else {
-                    instSelect.value = 'girls';
-                }
+                instSelect.value = 'boys';
             }
         }
 
@@ -943,9 +887,9 @@
     });
 
     // Director Login Modal Logic
-    let pendingTargetInstitute = 'girls';
+    let pendingTargetInstitute = 'boys';
 
-    function openDirectorLoginModal(targetInst = 'girls', customMessage = '') {
+    function openDirectorLoginModal(targetInst = 'boys', customMessage = '') {
         pendingTargetInstitute = targetInst;
         const modal = document.getElementById('director-login-modal');
         const targetBanner = document.getElementById('director-target-banner');

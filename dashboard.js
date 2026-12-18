@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const menuBoysMail = document.getElementById('menu-boys-mail');
     const menuBoysStudentEntry = document.getElementById('menu-boys-student-entry');
     const menuBoysStudentRecords = document.getElementById('menu-boys-student-records');
+    const menuBoysPrevYears = document.getElementById('menu-boys-prev-years');
 
     // Role/Institute based visibility for results tabs & master sheets
     if (isGirlsOnlyUser) {
@@ -76,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (menuBoysMail) menuBoysMail.style.display = 'block';
         if (menuBoysStudentEntry) menuBoysStudentEntry.style.display = 'block';
         if (menuBoysStudentRecords) menuBoysStudentRecords.style.display = 'block';
+        if (menuBoysPrevYears) menuBoysPrevYears.style.display = 'block';
         if (menuResultsGirls) menuResultsGirls.style.display = 'none';
         if (menuMasterGirls) menuMasterGirls.style.display = 'none';
         if (viewResultsGirls) viewResultsGirls.remove();
@@ -101,8 +103,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         if (menuResultsBoys) menuResultsBoys.style.display = 'block';
         if (menuMasterBoys) menuMasterBoys.style.display = 'block';
-        if (menuResultsGirls) menuResultsGirls.style.display = 'block';
-        if (menuMasterGirls) menuMasterGirls.style.display = 'block';
+        if (menuBoysPortal) menuBoysPortal.style.display = 'block';
+        if (menuBoysMail) menuBoysMail.style.display = 'block';
+        if (menuBoysStudentEntry) menuBoysStudentEntry.style.display = 'block';
+        if (menuBoysStudentRecords) menuBoysStudentRecords.style.display = 'block';
+        if (menuBoysPrevYears) menuBoysPrevYears.style.display = 'block';
     }
 
     function switchTeachersSubTab(subTab) {
@@ -1859,7 +1864,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         switchTeachersSubTab('profiles');
 
-        document.getElementById('teacher-name').value = teacher.name || '';
+        const nameSelectEl = document.getElementById('teacher-name');
+        if (nameSelectEl) {
+            const tName = teacher.name || '';
+            if (tName && nameSelectEl.tagName === 'SELECT' && !Array.from(nameSelectEl.options).some(o => o.value === tName)) {
+                const extraOpt = document.createElement('option');
+                extraOpt.value = tName;
+                extraOpt.textContent = tName;
+                nameSelectEl.appendChild(extraOpt);
+            }
+            nameSelectEl.value = tName;
+        }
         document.getElementById('teacher-gen-spec').value = teacher.genSpec || '';
         document.getElementById('teacher-exact-spec').value = teacher.exactSpec || '';
         document.getElementById('teacher-grad-year').value = teacher.gradYear || '';
@@ -2122,7 +2137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Auto-fill username & password if empty when teacher name changes
-    document.getElementById('teacher-name')?.addEventListener('blur', function() {
+    const autoFillTeacherCreds = function() {
         const userInp = document.getElementById('teacher-username');
         const passInp = document.getElementById('teacher-password');
         const instVal = teacherInstSelect ? teacherInstSelect.value : 'boys';
@@ -2132,7 +2147,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (this.value && passInp && !passInp.value) {
             passInp.value = generateTeacherPassword();
         }
-    });
+    };
+    document.getElementById('teacher-name')?.addEventListener('change', autoFillTeacherCreds);
+    document.getElementById('teacher-name')?.addEventListener('blur', autoFillTeacherCreds);
 
     // Main Render Function for Accounts
     function renderTeachersAccounts() {
@@ -2171,11 +2188,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bChanged) localStorage.setItem('teachers_boys', JSON.stringify(boysTeachers));
         }
 
-        // Combined teachers list with metadata (strictly scoped for institute-specific users)
-        const allTeachersList = [
-            ...(isBoysOnlyUser ? [] : girlsTeachers.map((t, idx) => ({ ...t, inst: 'girls', instTitle: 'معهد البنات', originalIndex: idx }))),
-            ...(isGirlsOnlyUser ? [] : boysTeachers.map((t, idx) => ({ ...t, inst: 'boys', instTitle: 'معهد البنين', originalIndex: idx })))
-        ];
+        // Boys institute teachers list with metadata
+        const allTeachersList = boysTeachers.map((t, idx) => ({ ...t, inst: 'boys', instTitle: 'معهد البنين', originalIndex: idx }));
 
         // 1. Update stats
         const totalCount = allTeachersList.length;

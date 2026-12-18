@@ -10,7 +10,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="logo.png">
     <link rel="manifest" href="manifest.json">
-    <title>بوابة حسابات المدرسين والمدرسات (يوزر نيم وباسوورد)</title>
+    <title>بوابة حسابات المدرسين (يوزر نيم وباسوورد)</title>
     <link rel="stylesheet" href="fonts.css?v=1.0">
     <link rel="stylesheet" href="style.css?v=1.0">
     <style>
@@ -77,12 +77,6 @@
         .inst-card-boys:hover {
             box-shadow: 0 15px 35px rgba(2, 132, 199, 0.18);
         }
-        .inst-card-girls {
-            border-color: #002352;
-        }
-        .inst-card-girls:hover {
-            box-shadow: 0 15px 35px rgba(0, 35, 82, 0.18);
-        }
         .inst-card-icon {
             font-size: 4rem;
             margin-bottom: 15px;
@@ -93,9 +87,6 @@
         }
         .inst-card-boys h2 {
             color: #0284c7;
-        }
-        .inst-card-girls h2 {
-            color: #002352;
         }
         .inst-card p {
             color: #64748b;
@@ -118,9 +109,6 @@
         }
         .btn-enter-boys {
             background: linear-gradient(135deg, #0284c7, #0369a1);
-        }
-        .btn-enter-girls {
-            background: linear-gradient(135deg, #002352, #1e40af);
         }
         .btn-enter:hover {
             filter: brightness(1.1);
@@ -146,9 +134,9 @@
 
     <header class="gateway-header">
         <h1>
-            بوابة حسابات المدرسين والمدرسات (يوزر نيم وباسوورد)
+            بوابة حسابات المدرسين (يوزر نيم وباسوورد)
         </h1>
-        <p>اختر المعهد للانتقال إلى صفحة توليد وإدارة بيانات الدخول الخاصة به</p>
+        <p>الانتقال إلى صفحة توليد وإدارة بيانات الدخول لمدرسي معهد الفنون الجميلة للبنين</p>
     </header>
 
     <main class="gateway-container">
@@ -168,27 +156,12 @@
                 </a>
             </div>
 
-            <!-- كارت معهد البنات -->
-            <div class="inst-card inst-card-girls">
-                <div>
-                    <div class="inst-card-icon"></div>
-                    <h2>معهد الفنون الجميلة للبنات</h2>
-                    <p>
-                        صفحة إدارة وتوليد بيانات الدخول لمدرسات معهد البنات، إنشاء أسماء المستخدمين، كلمات المرور، طباعة الكشوفات وتصديرها بصيغة Excel (CSV).
-                    </p>
-                </div>
-                <a href="teachers-accounts-girls.html" class="btn-enter btn-enter-girls">
-                    دخول حسابات معهد البنات ⇦
-                </a>
-            </div>
-
         </div>
 
         <div class="footer-nav">
             <a href="index.html">الصفحة الرئيسية</a>
             <a href="dashboard.html">لوحة التحكم</a>
             <a href="boys-institute.html">معهد البنين</a>
-            <a href="girls-institute.html">معهد البنات</a>
         </div>
     </main>
 
@@ -203,18 +176,12 @@
             const u = JSON.parse(currentUserJson);
             if (u.role === 'teacher') {
                 alert('عذراً، هذه الصفحة مخصصة لإدارة المعهد فقط. مصرح للمدرس بالدخول إلى استمارة الإدارة والجدول فقط.');
-                const instUrl = (u.institute === 'girls') ? 'girls-institute.html#admin-form' : 'boys-institute.html#admin-form';
-                window.location.href = instUrl;
+                window.location.href = 'boys-institute.html#admin-form';
                 return;
             }
             if (u.role === 'director') {
-                if (u.institute === 'girls') {
-                    window.location.replace('teachers-accounts-girls.html');
-                    return;
-                } else if (u.institute === 'boys') {
-                    window.location.replace('teachers-accounts-boys.html');
-                    return;
-                }
+                window.location.replace('teachers-accounts-boys.html');
+                return;
             }
         });
     </script>

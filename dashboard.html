@@ -36,13 +36,11 @@
                 <li id="menu-boys-portal" style="display:none;"><a href="boys-institute.html"> صفحة معهد البنين</a></li>
                 <li id="menu-boys-mail" style="display:none;"><a href="admin-mail.html"> بريد معهد البنين</a></li>
                 <li id="menu-boys-student-lists"><a href="students-lists.html" target="_blank"> قوائم أسماء الطلبة (حسب الأقسام والمراحل)</a></li>
-                <li id="menu-girls-student-lists"><a href="students-lists-girls.html" target="_blank"> قوائم أسماء الطالبات (حسب الأقسام والمراحل)</a></li>
                 <li id="menu-boys-student-entry" style="display:none;"><a href="student-entry.html?type=boys" target="_blank"> إدخال قيد طالب (بنين)</a></li>
                 <li id="menu-boys-student-records" style="display:none;"><a href="student-records.html?type=boys" target="_blank"> قيود الطلبة للبنين (A3)</a></li>
+                <li id="menu-boys-prev-years" style="display:none;"><a href="previous-years-forms.html" target="_blank"> استمارات السنوات السابقة</a></li>
                 <li id="menu-results-boys"><a href="#">نتائج معهد البنين</a></li>
                 <li id="menu-master-boys"><a href="master-sheet-boys.html" target="_blank">ماستر شيت البنين (A3)</a></li>
-                <li id="menu-results-girls"><a href="#">نتائج معهد البنات</a></li>
-                <li id="menu-master-girls"><a href="master-sheet-girls.html" target="_blank">ماستر شيت البنات (A3)</a></li>
                 <li><a href="index.html"> العودة للموقع</a></li>
                 <li><a href="#" id="logout-btn"> تسجيل الخروج</a></li>
             </ul>
@@ -89,8 +87,6 @@
                             <div class="form-group">
                                 <label>المعهد التابع له</label>
                                 <select id="new-institute" required>
-                                    <option value="both">كلا المعهدين</option>
-                                    <option value="girls">معهد البنات</option>
                                     <option value="boys">معهد البنين</option>
                                 </select>
                             </div>
@@ -130,7 +126,7 @@
                             بيانات وتخصصات المدرسين
                         </button>
                         <button type="button" class="btn-subnav" id="subnav-teachers-accounts-btn">
-                            سجل توليد اليوزر نيم والباسوورد (كلا المعهدين)
+                            سجل توليد اليوزر نيم والباسوورد
                             <span class="subnav-badge" id="accounts-counter-badge">0</span>
                         </button>
                     </div>
@@ -142,10 +138,10 @@
                     <div style="background: linear-gradient(135deg, #1e3a8a, #0284c7); color: white; padding: 16px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.2);">
                         <div>
                             <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
-                                <span style="font-size: 1.4rem;"></span> سجل توليد اليوزر نيم والباسوورد لمدرسي ومدرسات كلا المعهدين
+                                <span style="font-size: 1.4rem;"></span> سجل توليد اليوزر نيم والباسوورد لمدرسي معهد البنين
                             </div>
                             <div style="font-size: 0.9rem; opacity: 0.95; margin-top: 4px;">
-                                يمكنك توليد وتحديث بيانات الدخول لجميع المدرسين والمدرسات في معهد البنات ومعهد البنين بنقرة واحدة وتصدير الكشوفات.
+                                يمكنك توليد وتحديث بيانات الدخول لجميع المدرسين في معهد البنين بنقرة واحدة وتصدير الكشوفات.
                             </div>
                         </div>
                         <button type="button" class="btn" id="btn-quick-switch-accounts" style="background: #fbbf24; color: #1e3a8a; font-weight: 800; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
@@ -161,13 +157,49 @@
                                 <div class="form-group">
                                     <label>المعهد</label>
                                     <select id="teacher-institute" required>
-                                        <option value="girls">معهد البنات</option>
                                         <option value="boys">معهد البنين</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label>الاسم الرباعي</label>
-                                    <input type="text" id="teacher-name" required>
+                                    <select id="teacher-name" required>
+                                        <option value="">-- اختر الاسم الرباعي --</option>
+                                        <option value="علي ناجح عبد الزهرة">علي ناجح عبد الزهرة</option>
+                                        <option value="أحمد حمزة نصيف">أحمد حمزة نصيف</option>
+                                        <option value="حيدر عبد العباس حمادي">حيدر عبد العباس حمادي</option>
+                                        <option value="حسين فائق صادق">حسين فائق صادق</option>
+                                        <option value="يونس عبد الحسين حدوان">يونس عبد الحسين حدوان</option>
+                                        <option value="علي رحيم كاشي حميد">علي رحيم كاشي حميد</option>
+                                        <option value="مصطفى جبار عبيد كاطع">مصطفى جبار عبيد كاطع</option>
+                                        <option value="قحطان عدنان مدلول ساجت">قحطان عدنان مدلول ساجت</option>
+                                        <option value="ايمن رعد سالم حسن">ايمن رعد سالم حسن</option>
+                                        <option value="حسين عباس جبوري ياسين">حسين عباس جبوري ياسين</option>
+                                        <option value="ميثم حسين علي حسين">ميثم حسين علي حسين</option>
+                                        <option value="علي كريم جبير حسون">علي كريم جبير حسون</option>
+                                        <option value="كرار محمد راضي عذاب">كرار محمد راضي عذاب</option>
+                                        <option value="هيثم يوسف صاحب ناصر">هيثم يوسف صاحب ناصر</option>
+                                        <option value="سند منادي حاشوش درويش">سند منادي حاشوش درويش</option>
+                                        <option value="مصطفى مسافر كريم حسين">مصطفى مسافر كريم حسين</option>
+                                        <option value="فراس عبد العظيم هلامه فريخ">فراس عبد العظيم هلامه فريخ</option>
+                                        <option value="منتظر حسن صاحب عبد الله">منتظر حسن صاحب عبد الله</option>
+                                        <option value="علي سهيل بتور رحيم">علي سهيل بتور رحيم</option>
+                                        <option value="امجد فؤاد عناد مزهر">امجد فؤاد عناد مزهر</option>
+                                        <option value="وائل محمد عكلو عبد الواحد">وائل محمد عكلو عبد الواحد</option>
+                                        <option value="علي تركي عزيز كسار">علي تركي عزيز كسار</option>
+                                        <option value="فلاح عميد راضي كحامي">فلاح عميد راضي كحامي</option>
+                                        <option value="اكرم سلام كافي جادر">اكرم سلام كافي جادر</option>
+                                        <option value="عادل ارحيم جاسم حمزة">عادل ارحيم جاسم حمزة</option>
+                                        <option value="فهد احمد نغواس نفه">فهد احمد نغواس نفه</option>
+                                        <option value="رضوان نافع جادر عطيه">رضوان نافع جادر عطيه</option>
+                                        <option value="علي جميل هلال">علي جميل هلال</option>
+                                        <option value="حسين اسعد حسين">حسين اسعد حسين</option>
+                                        <option value="مصطفى علي زكم">مصطفى علي زكم</option>
+                                        <option value="حسين علي عبيد عطيه">حسين علي عبيد عطيه</option>
+                                        <option value="علي الرضا عبد الله حويجي">علي الرضا عبد الله حويجي</option>
+                                        <option value="حسين راهي طوير فرحان">حسين راهي طوير فرحان</option>
+                                        <option value="ناظم نايف دهيم شناوه">ناظم نايف دهيم شناوه</option>
+                                        <option value="حسان هادي عبد">حسان هادي عبد</option>
+                                    </select>
                                 </div>
                                 <div class="form-group">
                                     <label>الاختصاص العام</label>
@@ -437,7 +469,6 @@
                         <div class="form-group" style="max-width: 300px; margin-bottom: 20px;">
                             <label>عرض مدرسين:</label>
                             <select id="filter-institute">
-                                <option value="girls">معهد البنات</option>
                                 <option value="boys">معهد البنين</option>
                             </select>
                         </div>
@@ -483,15 +514,8 @@
                             <div class="stat-card" id="stat-card-acc-total">
                                 <div class="stat-icon stat-icon-blue"></div>
                                 <div class="stat-info">
-                                    <span class="stat-label" id="stat-label-acc-total">إجمالي مدرسي المعهدين</span>
+                                    <span class="stat-label" id="stat-label-acc-total">إجمالي مدرسي المعهد</span>
                                     <h3 id="stat-acc-total">0</h3>
-                                </div>
-                            </div>
-                            <div class="stat-card" id="stat-card-acc-girls">
-                                <div class="stat-icon stat-icon-purple"></div>
-                                <div class="stat-info">
-                                    <span class="stat-label">معهد البنات</span>
-                                    <h3 id="stat-acc-girls">0</h3>
                                 </div>
                             </div>
                             <div class="stat-card" id="stat-card-acc-boys">
@@ -514,8 +538,8 @@
                         <div class="card">
                             <div class="card-header-flex">
                                 <div>
-                                    <h3> سجل توليد حسابات المدرسين والمدرسات (اليوزر نيم والباسوورد)</h3>
-                                    <p class="card-subtitle">توليد وتعيين اسم المستخدم وكلمة المرور لجميع مدرسي ومدرسات معهد البنات ومعهد البنين مع إمكانية الدخول الفوري وتصدير الكشوفات.</p>
+                                    <h3> سجل توليد حسابات المدرسين (اليوزر نيم والباسوورد)</h3>
+                                    <p class="card-subtitle">توليد وتعيين اسم المستخدم وكلمة المرور لجميع مدرسي معهد البنين مع إمكانية الدخول الفوري وتصدير الكشوفات.</p>
                                 </div>
                                 <div class="tracking-actions-btns">
                                     <button type="button" class="btn btn-primary" id="btn-generate-all-teachers-accounts" style="background: #2563eb; color: #fff;">
@@ -542,9 +566,7 @@
                                 <div class="filter-item">
                                     <label>المعهد:</label>
                                     <select id="account-filter-institute">
-                                        <option value="all">كلا المعهدين (البنات والبنين)</option>
-                                        <option value="girls">معهد البنات فقط</option>
-                                        <option value="boys">معهد البنين فقط</option>
+                                        <option value="boys">معهد البنين</option>
                                     </select>
                                 </div>
                                 <div class="filter-item">
@@ -665,7 +687,6 @@
                                     <option value="all">جميع المواقع والأقسام</option>
                                     <option value="dashboard">لوحة التحكم</option>
                                     <option value="boys">معهد البنين</option>
-                                    <option value="girls">معهد البنات</option>
                                     <option value="mail">بريد الإدارة</option>
                                 </select>
                             </div>
@@ -779,74 +800,6 @@
                     </div>
                 </div> <!-- End Boys Results View -->
 
-                <!-- Girls Results Management View (Independent) -->
-                <div id="results-girls-view" class="dashboard-view" style="display: none;">
-                    
-                    <!-- Notice Banner -->
-                    <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-right: 5px solid #0284c7; padding: 20px 25px; margin-bottom: 25px;">
-                        <div style="display: flex; gap: 15px; align-items: flex-start;">
-                            <div style="font-size: 1.8rem; line-height: 1;"></div>
-                            <div>
-                                <h3 style="margin: 0 0 8px 0; color: #0369a1; font-size: 1.2rem;">بوابة نتائج معهد الفنون الجميلة للبنات (رابط مستقل تماماً)</h3>
-                                <p style="margin: 0; color: #334155; line-height: 1.6; font-size: 0.95rem;">
-                                    هذه الواجهة مخصصة حصراً لطالبات <strong>معهد الفنون الجميلة للبنات</strong>. الرابط معزول تماماً ومستقل، ولا يتيح للطالبة الوصول إلى لوحة التحكم أو التطبيق الداخلي. 
-                                    <strong>البيانات متصلة ولحظية:</strong> تظهر النتائج للطالبات فور تسجيلها وتحديثها في ماستر شيت البنات.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Girls Main Card -->
-                    <div class="card" style="border-top: 5px solid #0284c7; max-width: 850px; margin: 0 auto 30px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 14px;">
-                            <h3 style="margin: 0; color: #0369a1; font-size: 1.3rem; display: flex; align-items: center; gap: 10px;">
-                                 نتائج طالبات معهد البنات
-                            </h3>
-                            <span style="background: #e0f2fe; color: #0369a1; font-size: 0.85rem; padding: 5px 14px; border-radius: 20px; font-weight: bold;">بوابة بنات مستقلة</span>
-                        </div>
-
-                        <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
-                            الرابط العام المباشر لاستعلام نتائج طالبات معهد البنات:
-                        </p>
-
-                        <!-- Direct Link Box -->
-                        <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-                            <label style="font-size: 0.85rem; color: #475569; display: block; margin-bottom: 8px; font-weight: bold;">الرابط المباشر للطالبات:</label>
-                            <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="text" id="res-link-girls" readonly dir="ltr" style="font-size: 0.95rem; font-weight: bold; color: #0369a1; background: #fff; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 10px 14px; flex: 1; cursor: pointer;" onclick="this.select();">
-                                <button type="button" class="btn btn-primary" id="btn-copy-girls-url" style="background: #0284c7; padding: 10px 20px; font-size: 0.95rem; border-radius: 8px; white-space: nowrap; cursor: pointer;">
-                                    نسخ الرابط
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Single Student Link Generator -->
-                        <div style="background: #f0fdf4; border: 1.5px dashed #86efac; border-radius: 10px; padding: 16px; margin-bottom: 24px;">
-                            <label style="font-size: 0.9rem; color: #166534; font-weight: bold; display: block; margin-bottom: 8px;">
-                                توليد رابط مباشر لطالبة معينة (اختياري):
-                            </label>
-                            <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="text" id="stu-id-girls-input" placeholder="أدخل رقم الطالبة (مثال: 101)" dir="ltr" style="font-size: 0.95rem; padding: 10px 14px; border: 1.5px solid #86efac; border-radius: 8px; flex: 1;">
-                                <button type="button" class="btn" id="btn-copy-girls-stu-url" style="background: #16a34a; color: #fff; padding: 10px 18px; font-size: 0.9rem; border-radius: 8px; white-space: nowrap; border: none; cursor: pointer; font-weight: bold;">
-                                    نسخ رابط الطالبة
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Actions Row -->
-                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                            <a href="master-sheet-girls.html" target="_blank" class="btn" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
-                                ماستر شيت البنات (A3) ↗
-                            </a>
-                            <a href="student-result-girls.html" target="_blank" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; background: #f1f5f9; color: #1e3a8a; border: 1.5px solid #cbd5e1; font-weight: bold;">
-                                معاينة نتائج البنات
-                            </a>
-                            <button type="button" class="btn" id="btn-copy-girls-msg" style="flex: 1.2; background: #22c55e; color: #fff; border: none; padding: 12px 18px; font-size: 0.95rem; border-radius: 8px; font-weight: bold; cursor: pointer;">
-                                نسخ رسالة واتساب للطالبات
-                            </button>
-                        </div>
-                    </div>
-                </div> <!-- End Girls Results View -->
 
                 <!-- Toast for Copy Feedback -->
                 <div id="result-link-toast" style="display: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 9999; font-weight: bold; font-size: 0.95rem; align-items: center; gap: 10px;">

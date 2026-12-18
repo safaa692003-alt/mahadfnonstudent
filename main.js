@@ -125,13 +125,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let modified = false;
 
-        // Ensure baseline admin and directors exist
+        // Ensure baseline admin and boys institute staff exist
         const defaultStaff = [
-            { id: 1, username: 'admin', password: '123', role: 'admin', institute: 'both', name: 'المدير العام / الأدمن' },
-            { id: 2, username: 'director_girls', password: '123', role: 'director', institute: 'girls', name: 'مديرة معهد البنات' },
+            { id: 1, username: 'admin', password: '123', role: 'admin', institute: 'boys', name: 'المدير العام / الأدمن' },
             { id: 3, username: 'director_boys', password: '123', role: 'director', institute: 'boys', name: 'مدير معهد البنين' },
-            { id: 4, username: 'teacher_boys', password: '123', role: 'teacher', institute: 'boys', name: 'مدرس معهد البنين' },
-            { id: 5, username: 'teacher_girls', password: '123', role: 'teacher', institute: 'girls', name: 'مدرسة معهد البنات' }
+            { id: 4, username: 'teacher_boys', password: '123', role: 'teacher', institute: 'boys', name: 'مدرس معهد البنين' }
         ];
 
         defaultStaff.forEach(ds => {
@@ -142,8 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Scan both institutes teachers list
-        ['boys', 'girls'].forEach(inst => {
+        // Scan boys institute teachers list
+        ['boys'].forEach(inst => {
             let teachersList = [];
             try {
                 const parsedTeachers = JSON.parse(localStorage.getItem(`teachers_${inst}`) || '[]');

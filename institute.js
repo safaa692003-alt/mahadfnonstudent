@@ -1955,7 +1955,17 @@ document.addEventListener('DOMContentLoaded', () => {
             titleEl.innerHTML = `<i class="fas fa-user-edit" style="color: #0284c7; margin-left: 8px;"></i> تعديل معلومات المدرس: <span style="color:#0284c7;">${teacher.name || ''}</span>`;
         }
 
-        document.getElementById('teacher-name').value = teacher.name || '';
+        const nameSelectEl = document.getElementById('teacher-name');
+        if (nameSelectEl) {
+            const tName = teacher.name || '';
+            if (tName && nameSelectEl.tagName === 'SELECT' && !Array.from(nameSelectEl.options).some(o => o.value === tName)) {
+                const extraOpt = document.createElement('option');
+                extraOpt.value = tName;
+                extraOpt.textContent = tName;
+                nameSelectEl.appendChild(extraOpt);
+            }
+            nameSelectEl.value = tName;
+        }
         document.getElementById('teacher-gen-spec').value = teacher.genSpec || '';
         document.getElementById('teacher-exact-spec').value = teacher.exactSpec || '';
 
@@ -2873,32 +2883,161 @@ document.addEventListener('DOMContentLoaded', () => {
         return cleanStage;
     }
 
+    const PLASTIC_ARTS_STAGE4_STAGE3_PAIRS = [
+        { stage4: 'الرابعة_رسم', stage3: 'الثالثة', branch: 'فرع الرسم' },
+        { stage4: 'الرابعة_فخار', stage3: 'الثالثة_فخار', branch: 'فرع الفخار' },
+        { stage4: 'الرابعة_نحت', stage3: 'الثالثة_نحت', branch: 'فرع النحت' },
+        { stage4: 'الرابعة_كرافيك', stage3: 'الثالثة_كرافيك', branch: 'فرع الكرافيك' }
+    ];
+
+    function normalizeArabicRosterName(name) {
+        return String(name || '')
+            .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+            .replace(/\s+/g, ' ')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .replace(/ة/g, 'ه')
+            .trim();
+    }
+
+    function getStage4BlockedNamesForPlasticArtsBranch(savedRosters, pair) {
+        const blocked = new Set();
+        const art = savedRosters && savedRosters['الفنون التشكيلية'];
+        if (art && Array.isArray(art[pair.stage4])) {
+            art[pair.stage4].forEach(n => {
+                const norm = normalizeArabicRosterName(n);
+                if (norm) blocked.add(norm);
+            });
+        }
+        ['الدور الأول', 'الدور الثاني'].forEach(round => {
+            try {
+                const rawMs = localStorage.getItem(`master_sheet_boys_الفنون التشكيلية_${pair.branch}_الرابعة_${round}`);
+                const rows = rawMs ? JSON.parse(rawMs) : [];
+                if (Array.isArray(rows)) {
+                    rows.forEach(r => {
+                        const norm = normalizeArabicRosterName(r && r.name);
+                        if (norm) blocked.add(norm);
+                    });
+                }
+            } catch (e) { }
+        });
+        return blocked;
+    }
+
+    function dedupeStage4FromStage3PlasticArtsBoys() {
+        try {
+            const storageKey = 'boys_official_rosters_by_dept_stage_v6';
+            const raw = localStorage.getItem(storageKey);
+            let savedRosters = null;
+            if (raw) {
+                try { savedRosters = JSON.parse(raw); } catch (e) { savedRosters = null; }
+            }
+
+            let rostersChanged = false;
+            PLASTIC_ARTS_STAGE4_STAGE3_PAIRS.forEach(pair => {
+                const blocked = getStage4BlockedNamesForPlasticArtsBranch(savedRosters, pair);
+                if (blocked.size === 0) return;
+
+                if (savedRosters && savedRosters['الفنون التشكيلية'] && Array.isArray(savedRosters['الفنون التشكيلية'][pair.stage3])) {
+                    const orig = savedRosters['الفنون التشكيلية'][pair.stage3];
+                    const filtered = orig.filter(n => {
+                        const norm = normalizeArabicRosterName(n);
+                        return !norm || !blocked.has(norm);
+                    });
+                    if (filtered.length !== orig.length) {
+                        savedRosters['الفنون التشكيلية'][pair.stage3] = filtered;
+                        rostersChanged = true;
+                    }
+                }
+
+                const isPainting = pair.branch === 'فرع الرسم';
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key) continue;
+                    const isMasterKey = key.startsWith('master_sheet_boys_الفنون التشكيلية_') && key.includes('_الثالثة_') && (
+                        key.includes(`_${pair.branch}_`) || (isPainting && !key.includes('_فرع '))
+                    );
+                    const isMarksKey = key.startsWith('marks_boys_الفنون التشكيلية_') && key.includes('_الثالثة_') && (
+                        key.includes(`_${pair.branch}_`) || (isPainting && !key.includes('_فرع '))
+                    );
+                    if (!isMasterKey && !isMarksKey) continue;
+
+                    let rows = null;
+                    try { rows = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { rows = null; }
+                    if (!Array.isArray(rows)) continue;
+
+                    let changed = false;
+                    const filteredRows = rows.filter(r => {
+                        if (!r || !r.name) return true;
+                        const norm = normalizeArabicRosterName(r.name);
+                        if (norm && blocked.has(norm)) {
+                            changed = true;
+                            return false;
+                        }
+                        return true;
+                    });
+
+                    if (changed) {
+                        const finalRows = isMarksKey
+                            ? filteredRows.map((r, idx) => ({ ...r, seq: idx + 1 }))
+                            : filteredRows;
+                        localStorage.setItem(key, JSON.stringify(finalRows));
+                    }
+                }
+            });
+
+            if (rostersChanged && savedRosters) {
+                localStorage.setItem(storageKey, JSON.stringify(savedRosters));
+            }
+        } catch (e) {
+            console.warn('Error deduplicating Stage 4 from Stage 3 Plastic Arts:', e);
+        }
+    }
+
     function getOfficialBoysRoster(inst, dept, stage, branch = '') {
+        let savedRosters = null;
+        const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
+        const slotId = getRosterSlotId(cleanDept, stage, branch);
         try {
             const storageKey = inst === 'girls'
                 ? 'girls_official_rosters_by_dept_stage_v1'
                 : 'boys_official_rosters_by_dept_stage_v6';
             const raw = localStorage.getItem(storageKey);
             if (raw) {
-                const savedRosters = JSON.parse(raw);
-                const cleanDept = (dept || '').replace(/^قسم\s+/, '').trim();
-                const slotId = getRosterSlotId(cleanDept, stage, branch);
+                savedRosters = JSON.parse(raw);
                 const list = savedRosters && savedRosters[cleanDept] && savedRosters[cleanDept][slotId];
-                if (Array.isArray(list) && list.length > 0) {
+                if (Array.isArray(list)) {
+                    if (inst === 'boys' && cleanDept === 'الفنون التشكيلية') {
+                        const pair = PLASTIC_ARTS_STAGE4_STAGE3_PAIRS.find(p => p.stage3 === slotId);
+                        if (pair) {
+                            const blocked = getStage4BlockedNamesForPlasticArtsBranch(savedRosters, pair);
+                            if (blocked.size > 0) {
+                                return list.filter(n => !blocked.has(normalizeArabicRosterName(n)));
+                            }
+                        }
+                    }
                     return list;
                 }
             }
         } catch (e) { }
+
+        const filterStage3Fallback = (fallbackList, stage3SlotId) => {
+            const pair = PLASTIC_ARTS_STAGE4_STAGE3_PAIRS.find(p => p.stage3 === stage3SlotId);
+            if (!pair) return fallbackList;
+            const blocked = getStage4BlockedNamesForPlasticArtsBranch(savedRosters, pair);
+            if (blocked.size === 0) return fallbackList;
+            return fallbackList.filter(n => !blocked.has(normalizeArabicRosterName(n)));
+        };
 
         if (isStage1PlasticArtsBoys(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_BOYS_STUDENTS;
         if (isStage1TheaterBoys(inst, dept, stage)) return STAGE1_THEATER_BOYS_STUDENTS;
         if (isStage1PlasticArtsGirls(inst, dept, stage)) return STAGE1_PLASTIC_ARTS_GIRLS_STUDENTS;
         if (isStage2PlasticArtsBoys(inst, dept, stage)) return STAGE2_PLASTIC_ARTS_BOYS_STUDENTS;
         if (isStage2TheaterBoys(inst, dept, stage)) return STAGE2_THEATER_BOYS_STUDENTS;
-        if (isStage3GraphicPlasticArtsBoys(inst, dept, stage, branch)) return STAGE3_GRAPHIC_PLASTIC_ARTS_BOYS_STUDENTS;
-        if (isStage3SculpturePlasticArtsBoys(inst, dept, stage, branch)) return STAGE3_SCULPTURE_PLASTIC_ARTS_BOYS_STUDENTS;
-        if (isStage3PotteryPlasticArtsBoys(inst, dept, stage, branch)) return STAGE3_POTTERY_PLASTIC_ARTS_BOYS_STUDENTS;
-        if (isStage3PaintingPlasticArtsBoys(inst, dept, stage, branch)) return STAGE3_PAINTING_PLASTIC_ARTS_BOYS_STUDENTS;
+        if (isStage3GraphicPlasticArtsBoys(inst, dept, stage, branch)) return filterStage3Fallback(STAGE3_GRAPHIC_PLASTIC_ARTS_BOYS_STUDENTS, 'الثالثة_كرافيك');
+        if (isStage3SculpturePlasticArtsBoys(inst, dept, stage, branch)) return filterStage3Fallback(STAGE3_SCULPTURE_PLASTIC_ARTS_BOYS_STUDENTS, 'الثالثة_نحت');
+        if (isStage3PotteryPlasticArtsBoys(inst, dept, stage, branch)) return filterStage3Fallback(STAGE3_POTTERY_PLASTIC_ARTS_BOYS_STUDENTS, 'الثالثة_فخار');
+        if (isStage3PaintingPlasticArtsBoys(inst, dept, stage, branch)) return filterStage3Fallback(STAGE3_PAINTING_PLASTIC_ARTS_BOYS_STUDENTS, 'الثالثة');
         if (isStage3CalligraphyBoys(inst, dept, stage)) return STAGE3_CALLIGRAPHY_BOYS_STUDENTS;
         return null;
     }
@@ -3426,6 +3565,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applyStage3PotteryBoysRoster();
     applyStage3CalligraphyBoysRoster();
     applyStage1PlasticArtsGirlsRoster();
+    dedupeStage4FromStage3PlasticArtsBoys();
 
     function initAdminFormNavigator() {
         if (!deptListEl) return;
@@ -4280,7 +4420,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Default rows (pre-filled with official roster if applicable)
         const rowsPerPage = (instituteSuffix === 'girls') ? 25 : 24;
-        const totalDefaultRows = officialRoster
+        const totalDefaultRows = (officialRoster && officialRoster.length > 0)
             ? Math.ceil(officialRoster.length / rowsPerPage) * rowsPerPage
             : rowsPerPage;
         for (let i = 1; i <= totalDefaultRows; i++) {
@@ -4294,7 +4434,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : {};
             tbody.appendChild(createAdminFormRow(i, defaultData));
         }
-        if (officialRoster) {
+        if (officialRoster && officialRoster.length > 0) {
             saveCurrentAdminMarks();
         }
         activeAdminFormPage = 1;
@@ -6675,6 +6815,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('cloudDataSynced', (e) => {
         const keys = (e.detail && e.detail.keys) || [];
+        if (keys.some(k => k === 'boys_official_rosters_by_dept_stage_v6' || k.startsWith('master_sheet_boys_الفنون التشكيلية_'))) {
+            dedupeStage4FromStage3PlasticArtsBoys();
+        }
         refreshAdminAndMasterOnSync(keys);
     });
     window.addEventListener('storage', (e) => {

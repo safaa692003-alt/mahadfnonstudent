@@ -57,14 +57,7 @@ let currentInstituteType = "boys"; // 'boys' أو 'girls'
 let uploadedPhotoBase64 = "";
 
 function getStudentEntryUserScope() {
-    try {
-        const u = JSON.parse(localStorage.getItem("current_user") || "null");
-        if (u && u.role !== "admin") {
-            if (u.institute === "boys") return "boys";
-            if (u.institute === "girls") return "girls";
-        }
-    } catch (e) {}
-    return "both";
+    return "boys";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -136,8 +129,8 @@ function setInstituteType(type) {
     const recruitInput = document.getElementById("entry-recruitment-dept");
 
     if (type === "boys") {
-        boysBtn.classList.add("active", "boys");
-        girlsBtn.classList.remove("active", "girls");
+        if (boysBtn) boysBtn.classList.add("active", "boys");
+        if (girlsBtn) girlsBtn.classList.remove("active", "girls");
         if (banner) {
             banner.classList.remove("girls");
             banner.style.borderRightColor = "var(--boys-theme)";

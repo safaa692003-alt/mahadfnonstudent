@@ -34,10 +34,6 @@
                 <h3 class="animate-subtitle animate-dept">مديرية تربية المثنى</h3>
                 
                 <div class="institutes-row animate-institutes">
-                    <div class="institute-name female-institute">
-                        <h4>معهد الفنون الجميلة الصباحي للبنات</h4>
-                    </div>
-                    <span class="divider"></span>
                     <div class="institute-name male-institute">
                         <h4>معهد الفنون الجميلة الصباحي للبنين</h4>
                     </div>
@@ -52,7 +48,6 @@
         <nav class="main-nav">
             <ul>
                 <li><a href="index.html"> الصفحة الرئيسية</a></li>
-                <li><a href="girls-institute.html"> معهد الفنون الجميلة للبنات</a></li>
                 <li><a href="boys-institute.html"> معهد الفنون الجميلة للبنين</a></li>
                 <li><a href="admin-mail.html" class="active"> بريد الادارة</a></li>
                 <li><a href="dashboard.html"> لوحة التحكم</a></li>
@@ -80,10 +75,6 @@
                     <div class="stat-box">
                         <span class="stat-num" id="stat-total-books">0</span>
                         <span class="stat-label">إجمالي الكتب المؤرشفة</span>
-                    </div>
-                    <div class="stat-box">
-                        <span class="stat-num" id="stat-girls-books">0</span>
-                        <span class="stat-label">معهد البنات الصباحي</span>
                     </div>
                     <div class="stat-box">
                         <span class="stat-num" id="stat-boys-books">0</span>
@@ -118,19 +109,9 @@
             </div>
         </div>
 
-        <!-- أزرار التقسيم والتبديل بين المعهدين (أيقونتان فقط) -->
+        <!-- تبويب معهد الفنون الجميلة الصباحي للبنين -->
         <div class="institute-switch-wrapper">
-            <button type="button" class="switch-btn girls-tab active" data-inst="girls" id="tab-girls">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="5"></circle>
-                    <path d="M12 13v8"></path>
-                    <path d="M9 18h6"></path>
-                </svg>
-                <span>معهد الفنون الجميلة الصباحي للبنات</span>
-                <span class="inst-count" id="count-girls-badge">0</span>
-            </button>
-
-            <button type="button" class="switch-btn boys-tab" data-inst="boys" id="tab-boys">
+            <button type="button" class="switch-btn boys-tab active" data-inst="boys" id="tab-boys">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="10" cy="14" r="5"></circle>
                     <path d="M19 5l-5.4 5.4"></path>
@@ -203,32 +184,8 @@
             <button type="button" class="cat-pill" data-cat="general">إعمامات</button>
         </div>
 
-        <!-- القسم الأول: معهد الفنون الجميلة الصباحي للبنات -->
-        <section id="girls-institute-section" class="institute-mail-section girls-theme active-view">
-            <div class="inst-section-header">
-                <div class="inst-header-left">
-                    <div class="inst-badge-icon">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="8" r="5"></circle>
-                            <path d="M12 13v8"></path>
-                            <path d="M9 18h6"></path>
-                        </svg>
-                    </div>
-                    <h2 class="inst-section-title">بريد معهد الفنون الجميلة الصباحي للبنات</h2>
-                </div>
-                <div class="inst-header-right">
-                    <span id="girls-count-header">0 كتاب إداري</span>
-                </div>
-            </div>
-
-            <!-- شبكة بطاقات بريد البنات -->
-            <div class="mail-cards-grid" id="girls-mail-grid">
-                <!-- يتم التوليد عبر JavaScript -->
-            </div>
-        </section>
-
-        <!-- القسم الثاني: معهد الفنون الجميلة الصباحي للبنين -->
-        <section id="boys-institute-section" class="institute-mail-section boys-theme">
+        <!-- القسم: معهد الفنون الجميلة الصباحي للبنين -->
+        <section id="boys-institute-section" class="institute-mail-section boys-theme active-view">
             <div class="inst-section-header">
                 <div class="inst-header-left">
                     <div class="inst-badge-icon">
@@ -275,7 +232,6 @@
                     <div class="form-field">
                         <label for="mail-institute-select">المعهد المستهدف <span style="color:red;">*</span></label>
                         <select id="mail-institute-select" required>
-                            <option value="girls">معهد الفنون الجميلة الصباحي للبنات</option>
                             <option value="boys">معهد الفنون الجميلة الصباحي للبنين</option>
                         </select>
                     </div>
@@ -487,7 +443,7 @@
                     </div>
                     <div>
                         <div class="target-inst-label">القسم المطلوب الدخول إليه:</div>
-                        <div class="target-inst-name" id="director-target-name">معهد الفنون الجميلة الصباحي للبنات</div>
+                        <div class="target-inst-name" id="director-target-name">معهد الفنون الجميلة الصباحي للبنين</div>
                     </div>
                 </div>
 

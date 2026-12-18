@@ -470,13 +470,13 @@
             const u = JSON.parse(currentUserJson);
             if (u.role === 'teacher') {
                 alert('عذراً، هذه الصفحة مخصصة لإدارة المعهد فقط. مصرح للمدرس بالدخول إلى استمارة الإدارة والجدول فقط.');
-                const instUrl = (u.institute === 'girls') ? 'girls-institute.html#admin-form' : 'boys-institute.html#admin-form';
-                window.location.href = instUrl;
+                window.location.href = 'boys-institute.html#admin-form';
+                return; // redirected to boys-institute.html#admin-form
                 return;
             }
             if (u.role !== 'admin' && u.institute !== 'both' && u.institute !== 'boys') {
                 alert('عذراً، صفحة حسابات معهد البنين مفصولة وتخضع للسرية التامة، ولا يمكن الوصول إليها إلا من قبل إدارة معهد البنين.');
-                window.location.href = 'girls-institute.html';
+                window.location.href = 'index.html';
                 return;
             }
 

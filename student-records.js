@@ -1057,6 +1057,145 @@ function findAllAdminMarksForStudentStage(inst, dept, branch, stage, targetNormN
     return { scoresMap, detectedBranch };
 }
 
+function findPrevYearsMarksForStudentStage(inst, dept, branch, stage, targetNormName, targetId) {
+    const cleanDept = normalizeDeptForMaster(dept);
+    const cleanStage = String(stage || "").replace(/^المرحلة\s+/, "").trim();
+    const rawBranch = String(branch || "").trim();
+    const isGeneral = !rawBranch || rawBranch === "عام" || rawBranch.includes("كافة");
+    const cleanBranch = isGeneral ? "" : rawBranch.replace(/^فرع\s+/, "").trim();
+    const isStage1Or2 = (cleanStage === "الأولى" || cleanStage === "الأول" || cleanStage === "الثانية" || cleanStage === "الثاني");
+
+    const prefix = `prev_marks_${inst}_`;
+    const candidateKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(prefix)) continue;
+        if (!k.includes(`_${cleanStage}_`)) continue;
+        if (!isStage1Or2 && cleanDept && !k.includes(`_${cleanDept}_`) && !k.includes(`_قسم ${cleanDept}_`)) continue;
+        candidateKeys.push(k);
+    }
+
+    if (cleanBranch) {
+        candidateKeys.sort((a, b) => {
+            const aMatch = a.includes(`_${cleanBranch}_`) || a.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+            const bMatch = b.includes(`_${cleanBranch}_`) || b.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+            return aMatch - bMatch;
+        });
+    }
+
+    const byYearMap = new Map();
+    let detectedBranch = "";
+
+    candidateKeys.forEach(key => {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        try {
+            const rows = JSON.parse(raw);
+            if (!Array.isArray(rows)) return;
+            const stuRow = rows.find(r => doesRowMatchStudent(r, targetNormName, targetId));
+            if (!stuRow) return;
+
+            const score = getFinalScoreFromAdminRow(stuRow);
+            if (score === "") return;
+
+            const parts = key.split("_");
+            const yearSlug = parts[3] || "";
+            const yearLabel = yearSlug.replace(/(\d{4})\s*-\s*(\d{4})/, "$1 - $2");
+            const subjectFromKey = parts[parts.length - 1];
+            if (!subjectFromKey) return;
+
+            if (!byYearMap.has(yearSlug)) {
+                byYearMap.set(yearSlug, { yearSlug, yearLabel, scoresMap: {}, detectedBranch: "" });
+            }
+            const entry = byYearMap.get(yearSlug);
+            const existingSubKey = Object.keys(entry.scoresMap).find(s => subjectsMatch(s, subjectFromKey));
+            if (!existingSubKey) {
+                entry.scoresMap[subjectFromKey] = score;
+            }
+
+            if (!isStage1Or2 && parts.length >= 8) {
+                const brPart = parts[5];
+                if (brPart && brPart !== "عام" && !brPart.includes("كافة")) {
+                    const normBr = brPart.startsWith("فرع ") ? brPart : `فرع ${brPart}`;
+                    if (!entry.detectedBranch) entry.detectedBranch = normBr;
+                    if (!detectedBranch) detectedBranch = normBr;
+                }
+            }
+        } catch (e) {}
+    });
+
+    // فحص الماستر شيت للسنوات السابقة (prev_master_sheet_${inst}_*) للدور الأول ثم الدور الثاني
+    const prevMasterPrefix = `prev_master_sheet_${inst}_`;
+    ["الدور الأول", "الدور الثاني"].forEach(round => {
+        const masterKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || !k.startsWith(prevMasterPrefix)) continue;
+            if (!k.includes(`_${cleanStage}_${round}`)) continue;
+            if (!isStage1Or2 && cleanDept && !k.includes(`_${cleanDept}_`) && !k.includes(`_قسم ${cleanDept}_`)) continue;
+            masterKeys.push(k);
+        }
+
+        if (cleanBranch) {
+            masterKeys.sort((a, b) => {
+                const aMatch = a.includes(`_${cleanBranch}_`) || a.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+                const bMatch = b.includes(`_${cleanBranch}_`) || b.includes(`_فرع ${cleanBranch}_`) ? 0 : 1;
+                return aMatch - bMatch;
+            });
+        }
+
+        masterKeys.forEach(key => {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            try {
+                const rows = JSON.parse(raw);
+                if (!Array.isArray(rows)) return;
+                const stuRow = rows.find(r => doesRowMatchStudent(r, targetNormName, targetId));
+                if (!stuRow) return;
+
+                // prev_master_sheet_boys_${yearSlug}_${dept}_${branch}_${stage}_${round}
+                const parts = key.split("_");
+                const yearSlug = parts[4] || "";
+                const yearLabel = yearSlug.replace(/(\d{4})\s*-\s*(\d{4})/, "$1 - $2");
+                const keyDept = parts[5] || cleanDept;
+                const keyBranch = parts[6] || "";
+                let rowBranch = "";
+                if (stuRow.branch && stuRow.branch !== "عام" && !stuRow.branch.includes("كافة")) {
+                    rowBranch = stuRow.branch.startsWith("فرع ") ? stuRow.branch : `فرع ${stuRow.branch}`;
+                } else if (keyBranch && keyBranch !== "عام" && !keyBranch.includes("كافة")) {
+                    rowBranch = keyBranch.startsWith("فرع ") ? keyBranch : `فرع ${keyBranch}`;
+                }
+
+                const subjectsForRow = getMasterCurriculumSubjects(stuRow.dept || keyDept, cleanStage, rowBranch);
+                const gradesArr = Array.isArray(stuRow.grades) ? stuRow.grades : [];
+
+                if (!byYearMap.has(yearSlug)) {
+                    byYearMap.set(yearSlug, { yearSlug, yearLabel, scoresMap: {}, detectedBranch: "", rank: "" });
+                }
+                const entry = byYearMap.get(yearSlug);
+
+                subjectsForRow.forEach((subName, sIdx) => {
+                    const gVal = sanitizeMasterGradeVal(gradesArr[sIdx]);
+                    if (gVal !== "") {
+                        entry.scoresMap[subName] = gVal;
+                    }
+                });
+
+                if (stuRow.rank && String(stuRow.rank).trim() !== "") {
+                    entry.rank = String(stuRow.rank).trim();
+                }
+                if (!isStage1Or2 && rowBranch) {
+                    if (!entry.detectedBranch) entry.detectedBranch = rowBranch;
+                    if (!detectedBranch) detectedBranch = rowBranch;
+                }
+            } catch (e) {}
+        });
+    });
+
+    const entries = Array.from(byYearMap.values()).sort((a, b) => a.yearSlug.localeCompare(b.yearSlug));
+    return { entries, detectedBranch };
+}
+
 function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targetNormName, targetId) {
     const cleanDept = normalizeDeptForMaster(dept);
     const cleanStage = String(stage || "").replace(/^المرحلة\s+/, "").trim();
@@ -1068,8 +1207,27 @@ function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targ
 
     const stageGradesMap = {};
     let detectedBranch = fullBranch;
+    let detectedYear = "";
+    let extraYearEntries = [];
     let stageRank = "";
 
+    // 1. فحص استمارات وماستر شيت السنوات السابقة (2023-2024 / 2024-2025 / 2025-2026) أولاً
+    const prevScan = findPrevYearsMarksForStudentStage(inst, cleanDept, fullBranch, cleanStage, targetNormName, targetId);
+    if (prevScan.entries.length > 0) {
+        Object.assign(stageGradesMap, prevScan.entries[0].scoresMap);
+        detectedYear = prevScan.entries[0].yearLabel || "";
+        if (prevScan.entries[0].rank) {
+            stageRank = prevScan.entries[0].rank;
+        }
+        if (prevScan.entries.length > 1) {
+            extraYearEntries = prevScan.entries.slice(1);
+        }
+        if (!detectedBranch && prevScan.detectedBranch) {
+            detectedBranch = prevScan.detectedBranch;
+        }
+    }
+
+    // 2. فحص استمارات الإدارة الحالية
     const adminScan = findAllAdminMarksForStudentStage(inst, cleanDept, fullBranch, cleanStage, targetNormName, targetId);
     Object.assign(stageGradesMap, adminScan.scoresMap);
     if (!detectedBranch && adminScan.detectedBranch) {
@@ -1137,6 +1295,8 @@ function getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targ
     return {
         gradesMap: stageGradesMap,
         detectedBranch: detectedBranch,
+        detectedYear: detectedYear,
+        extraYearEntries: extraYearEntries,
         rank: stageRank
     };
 }
@@ -1262,32 +1422,34 @@ window.syncCurrentRecordWithMasterSheet = function (isSilent = true) {
 
     let totalSyncedGradesCount = 0;
 
-    stageToColMap.forEach(({ stage, col, isStage1Or2 }) => {
-        const result = getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targetNormName, targetId);
-        const gradesMap = result.gradesMap || {};
-        const gradeKeys = Object.keys(gradesMap);
-
-        if (!isStage1Or2 && result.detectedBranch && (!branch || branch === "عام")) {
-            branch = result.detectedBranch;
-            const branchInp = document.getElementById("inp-student-branch");
-            if (branchInp && (!branchInp.value || branchInp.value === "عام")) {
-                branchInp.value = branch;
-            }
-            updateSecondSubjectsColumn(dept, branch);
-        }
-
+    const applyGradesMapToRecordColumn = (targetCol, gradesMapObj, isStage1Or2Flag, yearLabelText, stageDisplayText, rankText) => {
+        const gradeKeys = Object.keys(gradesMapObj || {});
         let failedCount = 0;
         let numericGradesCount = 0;
 
+        if (stageDisplayText) {
+            const stageInp = document.getElementById(`inp-stage-col-${targetCol}`);
+            if (stageInp && !stageInp.value.trim()) {
+                stageInp.value = stageDisplayText;
+            }
+        }
+
+        if (yearLabelText) {
+            const yearInp = document.getElementById(`inp-year-col-${targetCol}`);
+            if (yearInp && (!yearInp.value.trim() || gradeKeys.length > 0)) {
+                yearInp.value = yearLabelText;
+            }
+        }
+
         gradeKeys.forEach(subName => {
-            const val = gradesMap[subName];
+            const val = gradesMapObj[subName];
             if (val === undefined || val === "") return;
 
-            const rowIdx = findSubjectRowInRecordTable(subName, isStage1Or2, true);
+            const rowIdx = findSubjectRowInRecordTable(subName, isStage1Or2Flag, true);
             if (rowIdx < 0) return;
 
-            const numInp = document.querySelector(`.col-input-${col}[data-row="${rowIdx}"]`);
-            const txtInp = document.querySelector(`.txt-col-${col}[data-row="${rowIdx}"]`);
+            const numInp = document.querySelector(`.col-input-${targetCol}[data-row="${rowIdx}"]`);
+            const txtInp = document.querySelector(`.txt-col-${targetCol}[data-row="${rowIdx}"]`);
 
             if (numInp) {
                 numInp.value = val;
@@ -1312,12 +1474,12 @@ window.syncCurrentRecordWithMasterSheet = function (isSilent = true) {
             }
         });
 
-        calculateColumnTotal(col);
+        calculateColumnTotal(targetCol);
 
-        const resInp = document.getElementById(`inp-result-col-${col}`);
+        const resInp = document.getElementById(`inp-result-col-${targetCol}`);
         if (resInp) {
-            if (result.rank) {
-                resInp.value = result.rank;
+            if (rankText) {
+                resInp.value = rankText;
             } else if (numericGradesCount > 0) {
                 const femaleSuffix = isGirls ? "ة" : "";
                 if (failedCount === 0) {
@@ -1328,6 +1490,54 @@ window.syncCurrentRecordWithMasterSheet = function (isSilent = true) {
                     resInp.value = `راسب${femaleSuffix}`;
                 }
             }
+        }
+    };
+
+    const stageShortDisplay = {
+        "الأولى": "الأول",
+        "الثانية": "الثاني",
+        "الثالثة": "الثالث",
+        "الرابعة": "الرابع",
+        "الخامسة": "الخامس"
+    };
+
+    stageToColMap.forEach(({ stage, col, isStage1Or2 }) => {
+        const result = getStudentStageGradesFromMasterAndAdmin(inst, dept, branch, stage, targetNormName, targetId);
+        const gradesMap = result.gradesMap || {};
+
+        if (!isStage1Or2 && result.detectedBranch && (!branch || branch === "عام")) {
+            branch = result.detectedBranch;
+            const branchInp = document.getElementById("inp-student-branch");
+            if (branchInp && (!branchInp.value || branchInp.value === "عام")) {
+                branchInp.value = branch;
+            }
+            updateSecondSubjectsColumn(dept, branch);
+        }
+
+        applyGradesMapToRecordColumn(col, gradesMap, isStage1Or2, result.detectedYear || "", "", result.rank || "");
+
+        // في حال وجود سنوات سابقة إضافية لنفس المرحلة (مثلاً إعادة سنة)، توضع في الأعمدة الإضافية المتاحة
+        if (Array.isArray(result.extraYearEntries) && result.extraYearEntries.length > 0) {
+            const extraPool = isStage1Or2 ? [3, 4, 5, 6] : [10, 11, 12];
+            result.extraYearEntries.forEach(extraEntry => {
+                const targetExtraCol = extraPool.find(c => {
+                    const yEl = document.getElementById(`inp-year-col-${c}`);
+                    const yVal = (yEl?.value || "").trim();
+                    if (yVal && yVal === extraEntry.yearLabel) return true;
+                    const hasAnyGrade = Array.from(document.querySelectorAll(`.col-input-${c}`)).some(inp => inp.value.trim() !== "");
+                    return !yVal && !hasAnyGrade;
+                });
+                if (targetExtraCol) {
+                    applyGradesMapToRecordColumn(
+                        targetExtraCol,
+                        extraEntry.scoresMap,
+                        isStage1Or2,
+                        extraEntry.yearLabel,
+                        stageShortDisplay[stage] || stage,
+                        ""
+                    );
+                }
+            });
         }
     });
 
@@ -2729,7 +2939,7 @@ function checkUrlParams() {
 
 window.addEventListener("storage", (e) => {
     if (!e.key) return;
-    if (e.key.startsWith("master_sheet_") || e.key.startsWith("marks_") || e.key === "all_student_records_index" || e.key.startsWith("record_")) {
+    if (e.key.startsWith("master_sheet_") || e.key.startsWith("marks_") || e.key.startsWith("prev_marks_") || e.key.startsWith("prev_master_sheet_") || e.key === "all_student_records_index" || e.key.startsWith("record_")) {
         populateCustomRecordsInSelect();
         const records = getSortedScopedRecords();
         if (records.length === 0) {
@@ -2742,7 +2952,7 @@ window.addEventListener("storage", (e) => {
 
 window.addEventListener("cloudDataSynced", (e) => {
     const keys = (e.detail && e.detail.keys) || [];
-    if (keys.some(k => k.startsWith("master_sheet_") || k.startsWith("marks_") || k === "all_student_records_index" || k.startsWith("record_"))) {
+    if (keys.some(k => k.startsWith("master_sheet_") || k.startsWith("marks_") || k.startsWith("prev_marks_") || k.startsWith("prev_master_sheet_") || k === "all_student_records_index" || k.startsWith("record_"))) {
         populateCustomRecordsInSelect();
         const records = getSortedScopedRecords();
         if (records.length === 0) {

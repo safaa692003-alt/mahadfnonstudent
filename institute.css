@@ -93,22 +93,49 @@ textarea:focus {
 /* Styles specific to institute pages (Stages, Subjects, Teachers) */
 
 .institute-header {
-    background: var(--ink-blue-dark);
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0369a1 100%);
     color: var(--white);
-    padding: 40px 20px;
+    padding: 28px 20px;
     text-align: center;
-    border-bottom: 4px solid var(--gold-accent);
+    border-bottom: 4px solid #38bdf8;
+}
+
+.institute-header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.institute-header-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    flex-shrink: 0;
+}
+
+.institute-header-text {
+    text-align: center;
 }
 
 .institute-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
+    font-size: 2.3rem;
+    margin: 0 0 8px 0;
     color: var(--white);
 }
 
 .institute-header p {
-    color: #cbd5e1;
-    font-size: 1.2rem;
+    color: #bae6fd;
+    font-size: 1.15rem;
+    margin: 0;
 }
 
 /* ==========================================================================
@@ -143,7 +170,7 @@ textarea:focus {
     padding: 0;
 }
 
-/* Base 3D Tactile Button - Unified Pantone PMS 1235 (#ffb81c) without emojis/icons */
+/* Base 3D Tactile Button - Unified #CBD3FB without emojis/icons */
 .institute-nav a,
 .institute-nav a.nav-3d-orange,
 .institute-nav a.nav-3d-navy,
@@ -174,12 +201,12 @@ textarea:focus {
     outline: none;
     transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, color 0.15s ease;
     
-    /* 3D Surface & Depth in Pantone PMS 1235 (#ffb81c) */
-    background: linear-gradient(180deg, #ffffff 0%, #fffdf8 45%, #fef3c7 100%);
-    border: 1.5px solid #ffb81c;
-    border-top: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 0 #d97706, 0 6px 12px rgba(245, 158, 11, 0.2);
-    color: #78350f;
+    /* 3D Surface & Depth in #CBD3FB */
+    background: linear-gradient(180deg, #e5e9fd 0%, #CBD3FB 55%, #bac4f8 100%);
+    border: 1.5px solid #9aa8f5;
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 0 #8293ee, 0 6px 12px rgba(130, 147, 238, 0.28);
+    color: #1e2959;
 }
 
 /* Title Label: strictly 1 to 2 lines */
@@ -201,7 +228,7 @@ textarea:focus {
     color: inherit;
 }
 
-/* Hover State - 3D Elevation with Radiant PMS 1235 Orange */
+/* Hover State - 3D Elevation in #CBD3FB palette */
 .institute-nav a:hover,
 .institute-nav a.nav-3d-orange:hover,
 .institute-nav a.nav-3d-navy:hover,
@@ -216,11 +243,11 @@ textarea:focus {
 .institute-nav a.nav-3d-teal:hover,
 .institute-nav a.nav-3d-red:hover {
     transform: translateY(-2px);
-    background: linear-gradient(180deg, #ffc73b 0%, #ffb81c 55%, #f59e0b 100%);
-    border-color: #d97706;
-    box-shadow: 0 6px 0 #b45309, 0 10px 16px rgba(217, 119, 6, 0.35);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    background: linear-gradient(180deg, #CBD3FB 0%, #aebaf7 55%, #96a5f4 100%);
+    border-color: #6f82ec;
+    box-shadow: 0 6px 0 #6478e2, 0 10px 16px rgba(100, 120, 226, 0.35);
+    color: #0f173d;
+    text-shadow: none;
 }
 
 /* Active / Pressed State - Physical Push Down */
@@ -238,18 +265,18 @@ textarea:focus {
 .institute-nav a.nav-3d-teal:active,
 .institute-nav a.nav-3d-red:active {
     transform: translateY(3px);
-    background: linear-gradient(180deg, #f59e0b 0%, #ffb81c 100%);
-    box-shadow: 0 1px 0 #b45309, 0 2px 4px rgba(217, 119, 6, 0.2);
-    color: #ffffff;
+    background: linear-gradient(180deg, #aebaf7 0%, #CBD3FB 100%);
+    box-shadow: 0 1px 0 #6478e2, 0 2px 4px rgba(100, 120, 226, 0.25);
+    color: #0f173d;
 }
 
 /* Active Page / Tab Selection */
 .institute-nav a.active {
-    background: linear-gradient(180deg, #ffc73b 0%, #ffb81c 55%, #f59e0b 100%) !important;
-    border-color: #d97706 !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 0 #b45309, 0 6px 12px rgba(180, 83, 9, 0.35) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    background: linear-gradient(180deg, #CBD3FB 0%, #aebaf7 55%, #96a5f4 100%) !important;
+    border-color: #6478e2 !important;
+    color: #0f173d !important;
+    box-shadow: 0 4px 0 #6478e2, 0 6px 12px rgba(100, 120, 226, 0.35) !important;
+    text-shadow: none;
 }
 
 .section-title {

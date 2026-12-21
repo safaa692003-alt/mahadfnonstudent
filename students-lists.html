@@ -538,8 +538,13 @@
 <body>
 
     <header class="page-header">
-        <h1>سجل قوائم أسماء الطلبة حسب الأقسام والمراحل</h1>
-        <p>معهد الفنون الجميلة للبنين - القوائم الرسمية المعتمدة</p>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;">
+            <img src="boys-institute-logo.png" alt="شعار معهد الفنون الجميلة للبنين" style="width: 82px; height: 82px; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); border: 2px solid rgba(255, 255, 255, 0.85);">
+            <div>
+                <h1>سجل قوائم أسماء الطلبة حسب الأقسام والمراحل</h1>
+                <p>معهد الفنون الجميلة للبنين - القوائم الرسمية المعتمدة</p>
+            </div>
+        </div>
     </header>
 
     <div class="nav-actions-bar">
@@ -874,10 +879,134 @@
         let editingDept = null;
         let editingStage = null;
 
+        const PLASTIC_ARTS_STAGE4_STAGE3_PAIRS = [
+            { stage4: "الرابعة_رسم", stage3: "الثالثة", branch: "فرع الرسم" },
+            { stage4: "الرابعة_فخار", stage3: "الثالثة_فخار", branch: "فرع الفخار" },
+            { stage4: "الرابعة_نحت", stage3: "الثالثة_نحت", branch: "فرع النحت" },
+            { stage4: "الرابعة_كرافيك", stage3: "الثالثة_كرافيك", branch: "فرع الكرافيك" }
+        ];
+
+        function normalizeArabicRosterName(name) {
+            return String(name || "")
+                .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+                .replace(/\s+/g, " ")
+                .replace(/[أإآ]/g, "ا")
+                .replace(/ى/g, "ي")
+                .replace(/ة/g, "ه")
+                .trim();
+        }
+
+        function removeNamesFromStage3BranchStorage(branchName, blockedNormSet) {
+            if (!blockedNormSet || blockedNormSet.size === 0) return;
+            try {
+                const isPainting = branchName === "فرع الرسم";
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key) continue;
+
+                    const isMasterKey = key.startsWith("master_sheet_boys_الفنون التشكيلية_") && key.includes("_الثالثة_") && (
+                        key.includes(`_${branchName}_`) ||
+                        (isPainting && !key.includes("_فرع "))
+                    );
+                    const isMarksKey = key.startsWith("marks_boys_الفنون التشكيلية_") && key.includes("_الثالثة_") && (
+                        key.includes(`_${branchName}_`) ||
+                        (isPainting && !key.includes("_فرع "))
+                    );
+
+                    if (!isMasterKey && !isMarksKey) continue;
+
+                    let rows = null;
+                    try { rows = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { rows = null; }
+                    if (!Array.isArray(rows)) continue;
+
+                    let changed = false;
+                    let filtered;
+                    if (isMasterKey) {
+                        filtered = rows.filter(r => {
+                            if (!r || !r.name) return true;
+                            const norm = normalizeArabicRosterName(r.name);
+                            if (norm && blockedNormSet.has(norm)) {
+                                changed = true;
+                                return false;
+                            }
+                            return true;
+                        });
+                    } else {
+                        filtered = rows.filter(r => {
+                            if (!r || !r.name) return true;
+                            const norm = normalizeArabicRosterName(r.name);
+                            if (norm && blockedNormSet.has(norm)) {
+                                changed = true;
+                                return false;
+                            }
+                            return true;
+                        }).map((r, idx) => ({ ...r, seq: idx + 1 }));
+                    }
+
+                    if (changed) {
+                        localStorage.setItem(key, JSON.stringify(filtered));
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not clean Stage 4 duplicates from Stage 3 storage:", e);
+            }
+        }
+
+        function dedupeStage4FromStage3PlasticArts(rostersData, cleanStorage = true) {
+            const art = rostersData && rostersData["الفنون التشكيلية"];
+            if (!art || typeof art !== "object") return false;
+
+            let anyRosterChanged = false;
+            PLASTIC_ARTS_STAGE4_STAGE3_PAIRS.forEach(pair => {
+                const stage4List = Array.isArray(art[pair.stage4]) ? art[pair.stage4] : [];
+                const stage4NormSet = new Set();
+                stage4List.forEach(name => {
+                    const norm = normalizeArabicRosterName(name);
+                    if (norm) stage4NormSet.add(norm);
+                });
+
+                // التحقق أيضاً من الماستر شيت للمرحلة الرابعة في حال وجود أسماء محفوظة هناك
+                if (typeof localStorage !== "undefined") {
+                    ["الدور الأول", "الدور الثاني"].forEach(round => {
+                        try {
+                            const rawMs = localStorage.getItem(`master_sheet_boys_الفنون التشكيلية_${pair.branch}_الرابعة_${round}`);
+                            const rows = rawMs ? JSON.parse(rawMs) : [];
+                            if (Array.isArray(rows)) {
+                                rows.forEach(r => {
+                                    const norm = normalizeArabicRosterName(r && r.name);
+                                    if (norm) stage4NormSet.add(norm);
+                                });
+                            }
+                        } catch (e) { }
+                    });
+                }
+
+                if (stage4NormSet.size === 0) return;
+
+                if (Array.isArray(art[pair.stage3])) {
+                    const filteredStage3 = art[pair.stage3].filter(name => {
+                        const norm = normalizeArabicRosterName(name);
+                        return !norm || !stage4NormSet.has(norm);
+                    });
+                    if (filteredStage3.length !== art[pair.stage3].length) {
+                        art[pair.stage3] = filteredStage3;
+                        anyRosterChanged = true;
+                    }
+                }
+
+                if (cleanStorage && typeof localStorage !== "undefined") {
+                    removeNamesFromStage3BranchStorage(pair.branch, stage4NormSet);
+                }
+            });
+
+            return anyRosterChanged;
+        }
+
         function loadRostersData() {
             let saved = {};
+            let raw = null;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) saved = JSON.parse(raw);
             } catch (e) {
                 saved = {};
@@ -890,20 +1019,20 @@
                     const defaultList = (DEFAULT_ROSTERS[dept.id] && DEFAULT_ROSTERS[dept.id][stg.id]) || [];
                     const savedList = saved[dept.id] && Array.isArray(saved[dept.id][stg.id]) ? saved[dept.id][stg.id] : null;
 
-                    if (defaultList.length > 0 && (!savedList || savedList.length === 0)) {
-                        result[dept.id][stg.id] = [...defaultList];
-                    } else if (savedList !== null) {
-                        result[dept.id][stg.id] = savedList;
+                    if (savedList !== null) {
+                        result[dept.id][stg.id] = [...savedList];
                     } else {
                         result[dept.id][stg.id] = [...defaultList];
                     }
                 });
             });
 
+            const deduped = dedupeStage4FromStage3PlasticArts(result, true);
+
             if (typeof localStorage !== "undefined") {
                 try {
                     const seedFlag = "boys_stage1_rosters_v2026_2";
-                    if (!raw || localStorage.getItem(seedFlag) !== "done") {
+                    if (!raw || localStorage.getItem(seedFlag) !== "done" || deduped) {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
                         localStorage.setItem(seedFlag, "done");
                     }
@@ -963,10 +1092,10 @@
                 const branchName = (stageId === "الأولى" || stageId === "الثانية") ? "عام" : (stgObj.branch || "عام");
                 const rounds = ["الدور الأول", "الدور الثاني"];
                 rounds.forEach(round => {
-                    const keys = [`master_sheet_boys_${deptId}_${stageId}_${round}`];
-                    if (stgObj.branch) {
-                        keys.push(`master_sheet_boys_${deptId}_${stgObj.branch}_${stageId}_${round}`);
-                    }
+                    const hasSpecificBranch = Boolean(stgObj.branch && stageId !== "الأولى" && stageId !== "الثانية");
+                    const keys = hasSpecificBranch
+                        ? [`master_sheet_boys_${deptId}_${stgObj.branch}_${stageId}_${round}`]
+                        : [`master_sheet_boys_${deptId}_${stageId}_${round}`];
                     keys.forEach(key => {
                         const existingRaw = localStorage.getItem(key);
                         let existingRows = [];
@@ -1200,9 +1329,11 @@
             const data = loadRostersData();
             if (!data[editingDept]) data[editingDept] = {};
             data[editingDept][editingStage] = names;
+            dedupeStage4FromStage3PlasticArts(data, true);
 
+            const finalNames = data[editingDept][editingStage] || [];
             saveRostersData(data);
-            syncStageRosterToMasterSheet(editingDept, editingStage, names);
+            syncStageRosterToMasterSheet(editingDept, editingStage, finalNames);
             closeRosterModal();
             renderRosters();
         }
